@@ -1,18 +1,28 @@
 // Hermes control board: live refresh + actions. Plain JS, no libraries.
 (() => {
-  const TOKEN = document.querySelector('meta[name="csrf"]')?.content || "";
+  let token = document.querySelector('meta[name="csrf"]')?.content || "";   // changes when the board restarts
   const LIVE = ".stats-row, .workers-section, section.extra";
   const EVERY_MS = 10000;
 
   // POST JSON to the server with the CSRF token. Returns the parsed reply.
-  async function post(url, data) {
+  async function freshToken() {
+    const r = await fetch("/", { cache: "no-store" });
+    const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+    token = doc.querySelector('meta[name="csrf"]')?.content || token;
+  }
+
+  async function post(url, data, retried) {
     const r = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRF-Token": TOKEN },
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
       body: JSON.stringify(data),
     });
     let body;
     try { body = await r.json(); } catch { body = { ok: false, error: "HTTP " + r.status }; }
+    if (r.status === 403 && /CSRF/.test(body.error || "") && !retried) {   // the board restarted since this page loaded
+      await freshToken();
+      return post(url, data, true);
+    }
     return body;
   }
 
@@ -41,6 +51,7 @@
         if (now[i].classList.contains("keep") || now[i].contains(document.activeElement)) continue;
         now[i].innerHTML = fresh[i].innerHTML;
       }
+      token = doc.querySelector('meta[name="csrf"]')?.content || token;
       const ts = doc.querySelector(".timestamp");
       if (ts) document.querySelector(".timestamp").textContent = ts.textContent;
     } catch (e) { /* ignore; next tick retries */ }

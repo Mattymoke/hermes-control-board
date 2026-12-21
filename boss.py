@@ -23,7 +23,10 @@ _BUSY = threading.Lock()   # one boss turn at a time (a double click must not st
 PREAMBLE = """[Control board] Matty is talking to you from the Hermes Control Board.
 You are the Boss. Hand work to the local worker first by creating kanban cards (assignee "local").
 Every card body must stand alone: a one-line Goal, Inputs with full paths (never "~"), numbered Steps,
-a Definition of done, and an output path under {work_root}/. Keep each card small (one file or one function);
+a Definition of done, and an output path under {work_root}/boss-jobs/ (never inside {work_root}/team-dashboard).
+Tell local, in every card, to put the key result (the answer, or a short summary of it) in its kanban_complete summary.
+You cannot read files. To report a result, use kanban_show on the finished card and read its summary; never create
+a card only to read something back to you. Keep each card small (one file or one function);
 split bigger jobs into several cards chained with parents. End each body with
 "Fallback worker if this is too much for local: <worker>".
 Never create cards that delete, purge or reinstall anything unless Matty says yes in this chat.
