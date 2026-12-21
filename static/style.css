@@ -195,8 +195,8 @@ a.card-link:hover { text-decoration: underline; }
 .chip { padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); font: inherit; font-size: 0.85rem; cursor: pointer; min-height: 32px; }
 .chip.on { background: var(--info); color: #1a1b26; border-color: var(--info); }
 .filter-count { font-size: 0.85rem; }
-.workers-section { scroll-margin-top: 60px; }
-section.extra { scroll-margin-top: 60px; }
+.workers-section { scroll-margin-top: 90px; }
+section.extra { scroll-margin-top: 90px; }
 .kv-v a { color: var(--info); }
 #alerts h2 { display: none; }
 #alerts { margin-bottom: 1rem; }
@@ -209,3 +209,4 @@ section.extra { scroll-margin-top: 60px; }
 .live-panel h3 small { color: var(--muted); font-weight: 400; margin-left: 0.5rem; }
 .live-panel code { font-size: 0.8rem; white-space: pre-wrap; word-break: break-all; }
 .template-picker { margin-bottom: 0.25rem; }
+#now, #all-cards, #past-cards { scroll-margin-top: 90px; }
