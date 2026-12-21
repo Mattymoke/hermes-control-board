@@ -90,8 +90,15 @@ def fake_machine():
         check("fake machine: no section failed", not errors)
         check("fake machine: shows the fake model", "tiny-test-model" in page)
         check("fake machine: no other workers invented", ">sysadmin<" not in page and ">writer<" not in page)
-        check("fake machine: templates for missing workers hidden", "Research a question" not in page and "Summarise a file" in page)
+        menu = subprocess.run([sys.executable, "-c", "import templates; print(templates.options_html(lambda s: s))"],
+                              env=env, capture_output=True, text=True, timeout=60, cwd=ROOT).stdout
+        check("fake machine: templates for missing workers hidden", "Research a question" not in menu and "Summarise a file" in menu)
         check("fake machine: no real paths leak", "/home/matty/.hermes" not in page)
+        os.remove(os.path.join(home, "kanban.db"))          # brand-new install: no board yet
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "build_dashboard.py"), "--out", out],
+                           env=env, capture_output=True, text=True, timeout=120, cwd=tmp)
+        check("new install (no kanban.db): build exits 0", r.returncode == 0)
+        check("new install: no section errors", r.returncode == 0 and "section-error" not in open(out).read())
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

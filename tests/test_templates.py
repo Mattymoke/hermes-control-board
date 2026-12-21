@@ -4,11 +4,12 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import settings  # noqa: E402
 import templates  # noqa: E402
 from sections import command, util  # noqa: E402
 
 FAILS = []
-WORKERS = {"local", "sysadmin", "coder", "researcher", "writer"}
+WORKERS = {"local", "sysadmin", "coder", "researcher", "writer"}  # template assignees are fixed names
 
 
 def check(name, cond):
@@ -27,7 +28,8 @@ def main():
         check(f"{k}: fallback empty or non-local worker", t.get("fallback") == "" or (t.get("fallback") in WORKERS and t.get("fallback") != "local"))
         b = t.get("body", "")
         check(f"{k}: body has Goal/Steps/Definition of done", all(w in b for w in ("Goal:", "Steps:", "Definition of done:")))
-        check(f"{k}: body names an agent-work output path", "/home/matty/agent-work/" in b)
+        check(f"{k}: body names an output path under WORK_ROOT", settings.WORK_ROOT + "/" in b)
+        check(f"{k}: body has no home path baked in", "/home/matty" not in b or settings.WORK_ROOT.startswith("/home/matty"))
         check(f"{k}: body never uses ~", "~" not in b)
         check(f"{k}: body under 1200 chars", len(b) < 1200)
         check(f"{k}: title 3-120 chars, one line", 3 <= len(t.get("title", "")) <= 120 and "\n" not in t.get("title", ""))

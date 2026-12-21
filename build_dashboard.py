@@ -107,8 +107,13 @@ STATUS_COLORS = {
 
 def build_page():
     """Build the dashboard page and return HTML string."""
-    data = get_kanban_cards()
-    active, past = get_runs(settings.KANBAN_DB)
+    if os.path.exists(settings.KANBAN_DB):
+        data = get_kanban_cards()
+        active, past = get_runs(settings.KANBAN_DB)
+    else:   # brand-new install: Hermes has not created its board yet
+        data = {"cards": [], "total_cards": 0, "status_counts": {}, "workers": settings.WORKERS,
+                "now": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+        active, past = [], []
     extra, nav = render_extra_sections()
     return build_html(data, active=active, past=past, extra=(extra, nav))
 
@@ -410,7 +415,10 @@ def render_extra_sections():
             title, anchor = mod.TITLE, mod.ANCHOR
         except Exception as exc:
             title, anchor = name, name
-            body = f'<div class="section-error">This section failed: {_html.escape(repr(exc))}</div>'
+            if not os.path.exists(settings.KANBAN_DB) and isinstance(exc, sqlite3.OperationalError):
+                body = '<p class="muted">Nothing yet: this fills in once Hermes creates its first card.</p>'
+            else:
+                body = f'<div class="section-error">This section failed: {_html.escape(repr(exc))}</div>'
         cls = "extra keep" if getattr(mod, "KEEP", False) else "extra"
         block = f'<section class="{cls}" id="{_html.escape(anchor)}"><h2>{_html.escape(title)}</h2>{body}</section>'
         if getattr(mod, "POSITION", "") == "top":
