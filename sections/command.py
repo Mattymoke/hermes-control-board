@@ -43,7 +43,7 @@ def _new_card_form():
     """The new-card form. Must be exactly this structure (the browser script relies on the names):
     <form class="panel card-form" data-action="create_card">
       <h3>New card</h3>
-      <label>Template <select class="template-picker" name="template">{templates.options_html(esc)}</select></label>
+      <label>Template <select class="template-picker" aria-label="Card template">{templates.options_html(esc)}</select></label>
       <label>Title <input name="title" required minlength="3" maxlength="120" placeholder="Summarise the gateway log"></label>
       <div class="row">
         <label>Worker <select name="assignee">{_options(WORKERS, "local")}</select></label>
@@ -52,7 +52,7 @@ def _new_card_form():
       <label>Instructions <textarea name="body" required rows="6" maxlength="20000" placeholder="Goal, inputs, steps, definition of done, output path"></textarea></label>
       <button class="btn primary" type="submit">Create card</button>
     </form>"""
-    return f'<form class="panel card-form" data-action="create_card">\n  <h3>New card</h3>\n  <label>Template <select class="template-picker" name="template">{templates.options_html(esc)}</select></label>\n  <label>Title <input name="title" required minlength="3" maxlength="120" placeholder="Summarise the gateway log"></label>\n  <div class="row">\n    <label>Worker <select name="assignee">{_options(WORKERS, "local")}</select></label>\n    <label>Fallback <select name="fallback"><option value="">none</option>{_options(FALLBACKS, "coder")}</select></label>\n  </div>\n  <label>Instructions <textarea name="body" required rows="6" maxlength="20000" placeholder="Goal, inputs, steps, definition of done, output path"></textarea></label>\n  <button class="btn primary" type="submit">Create card</button>\n  <script type="application/json" id="card-templates">{templates.json_data()}</script>\n</form>'
+    return f'<form class="panel card-form" data-action="create_card">\n  <h3>New card</h3>\n  <label>Template <select class="template-picker" aria-label="Card template">{templates.options_html(esc)}</select></label>\n  <label>Title <input name="title" required minlength="3" maxlength="120" placeholder="Summarise the gateway log"></label>\n  <div class="row">\n    <label>Worker <select name="assignee">{_options(WORKERS, "local")}</select></label>\n    <label>Fallback <select name="fallback"><option value="">none</option>{_options(FALLBACKS, "coder")}</select></label>\n  </div>\n  <label>Instructions <textarea name="body" required rows="6" maxlength="20000" placeholder="Goal, inputs, steps, definition of done, output path"></textarea></label>\n  <button class="btn primary" type="submit">Create card</button>\n  <script type="application/json" id="card-templates">{templates.json_data()}</script>\n</form>'
 
 
 def render():
