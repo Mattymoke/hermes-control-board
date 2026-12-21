@@ -6,7 +6,6 @@ import sqlite3
 import time
 from datetime import datetime
 import importlib
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 def get_kanban_cards():
@@ -160,168 +159,16 @@ def build_html(data, active=None, past=None, extra=None):
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Hermes Team Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hermes Control Board</title>
     <meta http-equiv="refresh" content="30">''')
 
-    html_parts.append('''    <style>
-        :root {
-            --bg: #1a1b26;
-            --fg: #c0caf5;
-            --muted: #565f89;
-            --border: #3b4257;
-            --success: #9ece6a;
-            --warning: #e0af68;
-            --error: #f7768e;
-            --info: #7aa2f7;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
-            background: var(--bg);
-            color: var(--fg);
-            line-height: 1.5;
-            padding: 2rem;
-            min-height: 100vh;
-        }
-
-        .header {
-            margin-bottom: 2rem;
-        }
-
-        h1 {
-            font-size: 1.75rem;
-            font-weight: 600;
-            color: var(--fg);
-        }
-
-        .timestamp {
-            color: var(--muted);
-            margin-top: 0.5rem;
-        }
-
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .stat-tile {
-            background: #24283b;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1rem;
-            text-align: center;
-        }
-
-        .stat-tile .value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--info);
-        }
-
-        .stat-tile .label {
-            color: var(--muted);
-            font-size: 0.875rem;
-            margin-top: 0.25rem;
-        }
-
-        .workers-section {
-            margin-bottom: 2rem;
-        }
-
-        h2 {
-            font-size: 1.25rem;
-            margin-bottom: 1rem;
-            color: var(--fg);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #24283b;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        th, td {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
-        th {
-            background: #2a2e45;
-            font-weight: 600;
-            color: var(--fg);
-            font-size: 0.875rem;
-        }
-
-        td {
-            font-size: 0.875rem;
-        }
-
-        .card-table {
-            margin-bottom: 2rem;
-        }
-
-        .status-label {
-            display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .status-todo { background: var(--muted); color: var(--fg); }
-        .status-running { background: var(--info); color: #1a1b26; }
-        .status-done { background: var(--success); color: #1a1b26; }
-        .status-blocked { background: var(--error); color: #fff; }
-        .status-ready { background: var(--warning); color: #1a1b26; }
-        .status-review { background: var(--warning); color: #1a1b26; }
-
-        .active-card { background: #24283b; border-left: 4px solid var(--info); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-        .active-card .worker { font-size: 1.25rem; font-weight: 700; color: var(--info); }
-        .idle { color: var(--muted); margin-bottom: 2rem; }
-
-        .footer {
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 0.875rem;
-        }
-
-        .topnav { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0.75rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
-        .topnav a { color: var(--info); text-decoration: none; font-size: 0.9rem; }
-        .topnav a:hover { text-decoration: underline; }
-        section.extra { margin-bottom: 2rem; }
-        .scroll { overflow-x: auto; }
-        .empty { color: var(--muted); text-align: center; }
-        .section-error { background: #3b1f29; color: var(--error); padding: 1rem; border-radius: 8px; }
-        .kv { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.5rem; background: #24283b; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
-        .kv-k { color: var(--muted); }
-        .meter { height: 10px; background: #3b4257; border-radius: 5px; overflow: hidden; margin-top: 0.25rem; }
-        .meter-fill { height: 100%; }
-        .meter-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-        .panel { background: #24283b; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
-        .panel h3 { font-size: 1rem; margin-bottom: 0.5rem; }
-        .status-muted { background: #3b4257; color: var(--fg); }
-    </style>
+    html_parts.append('''    <link rel="stylesheet" href="static/style.css">
 </head>
 <body>''')
 
     html_parts.append('    <div class="header">')
-    html_parts.append(f'        <h1>Hermes Team Dashboard</h1>')
+    html_parts.append(f'        <h1>Hermes Control Board</h1>')
     html_parts.append(f'        <div class="timestamp">Generated: {data["now"]}</div>')
     html_parts.append('    </div>')
 
@@ -528,7 +375,7 @@ def build_html(data, active=None, past=None, extra=None):
     </div>
 
     <div class="footer">
-        <p>Hermes Team Dashboard · read-only · refreshes every 30 seconds · built by the local worker</p>
+        <p>Hermes Control Board · live on 127.0.0.1 · built by the local worker</p>
     </div>
 </body>
 </html>
@@ -556,47 +403,10 @@ def render_extra_sections():
         except Exception as exc:
             title, anchor = name, name
             body = f'<div class="section-error">This section failed: {_html.escape(repr(exc))}</div>'
-        out.append(f'<section class="extra" id="{_html.escape(anchor)}"><h2>{_html.escape(title)}</h2>{body}</section>')
+        cls = "extra keep" if getattr(mod, "KEEP", False) else "extra"
+        out.append(f'<section class="{cls}" id="{_html.escape(anchor)}"><h2>{_html.escape(title)}</h2>{body}</section>')
         nav.append((anchor, title))
     return "\n".join(out), nav
-
-
-def serve(host, port):
-    """Start a live HTTP server for the dashboard."""
-    class DashboardHandler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            if self.path in ("/", "/index.html", "/dashboard.html"):
-                try:
-                    body = build_page().encode("utf-8")
-                    code = 200
-                except Exception as exc:
-                    body = ("<h1>Dashboard error</h1><pre>" + html.escape(repr(exc)) + "</pre>").encode("utf-8")
-                    code = 500
-                self.send_response(code)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(body)
-            elif self.path == "/health":
-                self.send_response(200)
-                self.send_header("Content-Type", "text/plain")
-                self.end_headers()
-                self.wfile.write(b"ok")
-            else:
-                self.send_error(404)
-
-        def log_message(self, fmt, *args):
-            pass
-
-    def serve_forever(host, port):
-        server = ThreadingHTTPServer((host, port), DashboardHandler)
-        print(f"Dashboard live at http://{host}:{port}/  (Ctrl+C to stop)", flush=True)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
-
-    serve_forever(host, port)
 
 
 def main():
@@ -607,7 +417,8 @@ def main():
     p.add_argument("--port", type=int, default=8787)
     args = p.parse_args()
     if args.serve:
-        serve(args.host, args.port)
+        import server
+        server.serve(args.host, args.port)
         return
     output_path = "/home/matty/agent-work/team-dashboard/dashboard.html"
     with open(output_path, "w", encoding="utf-8") as f:
