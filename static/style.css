@@ -200,3 +200,12 @@ section.extra { scroll-margin-top: 60px; }
 .kv-v a { color: var(--info); }
 #alerts h2 { display: none; }
 #alerts { margin-bottom: 1rem; }
+.bar-row { display: grid; grid-template-columns: 3.2rem 1fr 4.5rem; gap: 0.5rem; align-items: center; font-size: 0.8rem; margin: 0.15rem 0; }
+.bar-label { color: var(--muted); }
+.bar-track { height: 10px; background: #3b4257; border-radius: 5px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--info); }
+.bar-value { text-align: right; color: var(--fg); }
+.live-panel { margin-bottom: 1rem; }
+.live-panel h3 small { color: var(--muted); font-weight: 400; margin-left: 0.5rem; }
+.live-panel code { font-size: 0.8rem; white-space: pre-wrap; word-break: break-all; }
+.template-picker { margin-bottom: 0.25rem; }
