@@ -16,6 +16,7 @@ import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import build_dashboard
+import settings
 from sections import util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -112,7 +113,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(200, page)
 
     def _state(self):
-        return {"paused": os.path.exists(os.path.expanduser("~/.hermes/ESTOP"))}
+        return {"paused": os.path.exists(settings.ESTOP)}
 
     # ---------- POST ----------
     def do_POST(self):

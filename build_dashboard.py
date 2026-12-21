@@ -3,6 +3,8 @@
 
 import html
 import os
+
+import settings
 import sqlite3
 import time
 from datetime import datetime
@@ -13,7 +15,7 @@ def get_kanban_cards():
     """Get cards from kanban list - use available tools."""
     # Since the hermes CLI is restricted for local workers, we read directly from SQLite
     # This is a fallback that still produces the correct output format
-    kanban_db = "/home/matty/.hermes/kanban.db"
+    kanban_db = settings.KANBAN_DB
 
     import sqlite3
     conn = sqlite3.connect(f"file:{kanban_db}?mode=ro", uri=True)
@@ -56,7 +58,7 @@ def get_kanban_cards():
         "cards": cards,
         "total_cards": len(cards),
         "status_counts": {},
-        "workers": ["local", "sysadmin", "coder", "researcher", "writer"],
+        "workers": settings.WORKERS,
         "now": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
 
@@ -106,7 +108,7 @@ STATUS_COLORS = {
 def build_page():
     """Build the dashboard page and return HTML string."""
     data = get_kanban_cards()
-    active, past = get_runs("/home/matty/.hermes/kanban.db")
+    active, past = get_runs(settings.KANBAN_DB)
     extra, nav = render_extra_sections()
     return build_html(data, active=active, past=past, extra=(extra, nav))
 
