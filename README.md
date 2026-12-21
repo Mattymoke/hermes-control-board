@@ -4,23 +4,60 @@ Hermes Control Board is a local web control board for the Hermes agent team on t
 
 ## Start it
 
-    python3 /home/matty/agent-work/team-dashboard/build_dashboard.py --serve
-then open http://127.0.0.1:8787/ . Mention --port to use another port, and that "Address already in use" means one is already running.
+    python3 build_dashboard.py --serve
 
-Also: running it without --serve writes a static snapshot to dashboard.html (no controls).
+Run that inside this folder, then open http://127.0.0.1:8787/ . Use `--port 8790` for a second copy; "Address already in use" means one is already running.
+Without `--serve` it writes a read-only snapshot to dashboard.html (no buttons).
 
-To auto-start, run: mkdir -p ~/.config/systemd/user ; cp .../hermes-dashboard.service ~/.config/systemd/user/ ; systemctl --user enable --now hermes-dashboard
+## Install on any machine (your PC or a server)
 
-Stop with: systemctl --user disable --now hermes-dashboard
+Needs: Linux with systemd, python3 3.9+, and Hermes. Ollama and an NVIDIA GPU are optional (their panels just say "not found").
+Works the same on Arch/CachyOS, Ubuntu/Debian and Fedora: nothing in the board is tied to one PC.
 
-## Start it at login (optional)
-Copy the unit file and enable it (these change your user services, so run them yourself):
+1. Copy this folder to the machine, for example with `git clone` or `rsync -a team-dashboard/ server:agent-work/team-dashboard/`.
+2. Check the machine and write the service file (changes nothing else):
 
-    mkdir -p ~/.config/systemd/user
-    cp /home/matty/agent-work/team-dashboard/hermes-dashboard.service ~/.config/systemd/user/
-    systemctl --user enable --now hermes-dashboard
+       ./install.sh
 
-To stop it starting at login: systemctl --user disable --now hermes-dashboard
+3. Start it now and at every login:
+
+       ./install.sh --enable
+
+   On a server nobody logs in to, also run `sudo loginctl enable-linger $USER` so it keeps running.
+4. To remove it: `./install.sh --remove`
+
+### Open it from another computer
+
+The board has no login, so it only listens on 127.0.0.1 and refuses anything else. From your PC, tunnel to the server:
+
+    ssh -L 8787:127.0.0.1:8787 you@server
+
+then open http://127.0.0.1:8787/ on your PC. Close the ssh session to close the tunnel.
+
+### Settings
+
+Everything machine-specific is in settings.py and is found automatically. Override with environment variables
+(put them before ./install.sh and they go into the service) or a board.json file next to settings.py:
+
+| Setting | Default | What it is |
+|---|---|---|
+| BOARD_HERMES_HOME | ~/.hermes | Hermes data folder (not HERMES_HOME: Hermes changes that inside workers) |
+| HERMES_BIN | hermes on PATH | the hermes command |
+| BOARD_WORK_ROOT | ~/agent-work | where workers write output |
+| BOARD_OLLAMA_URL | from OLLAMA_HOST, else http://127.0.0.1:11434 | Ollama address |
+| BOARD_PORT | 8787 | port (install.sh only) |
+
+Workers are found by looking in the Hermes profiles folder, the local model is read from the local profile, and the GPU is detected at start.
+
+## Local-only or cloud models
+
+The local worker runs fully on this machine: its helper jobs (history compression, titles, image reading) and its fallback all use Ollama, so it never makes a paid call.
+The cloud setup is saved and can come back any time with the team kit's switcher:
+
+    ~/Projects/hermes-agent-team/tools/model-mode.py status local
+    ~/Projects/hermes-agent-team/tools/model-mode.py cloud local     # back to OpenRouter helpers
+    ~/Projects/hermes-agent-team/tools/model-mode.py local local     # local-only again
+    systemctl --user restart hermes-gateway                          # after switching
 
 ## What is on the board
 
@@ -81,11 +118,12 @@ One line on what they cover and that action tests use a fake hermes, so they nev
 - actions.py: validates inputs and runs fixed hermes commands for each action.
 - ask.py: handles Ask local requests to prompt Ollama.
 - cardview.py: loads card details from the database and renders controls.
-- sections/: dashboard sections (alerts, command, asklocal, system, models, roster, costs, activity, logs, files).
+- sections/: dashboard sections (alerts, command, live, asklocal, system, models, roster, costs, trends, activity, logs, files).
 - static/: CSS styles and favicons for the interface.
 - tests/: unit tests that mock hermes calls so they never affect the real board.
 - tools/: utilities for scraping agent outputs and building reports.
-- hermes-dashboard.service: systemd user service for auto-start on login.
+- settings.py: everything machine-specific (paths, workers, Ollama address, GPU), found automatically.
+- install.sh: checks the machine, writes the systemd user service, --enable / --remove.
 - templates.py: card templates for the Command center.
 
 ## Credits
