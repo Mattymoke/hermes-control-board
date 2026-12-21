@@ -15,24 +15,42 @@ WORKERS = ["boss", "local", "sysadmin", "coder", "researcher", "writer"]
 def day_keys(days, today):
     """List of the last `days` dates as "YYYY-MM-DD" strings, oldest first, ending with `today` (a datetime.date).
     Example: day_keys(3, date(2026, 12, 21)) == ["2026-12-19", "2026-12-20", "2026-12-21"]"""
-    # TODO (local)
-    return []
+    start = today - timedelta(days=days - 1)
+    return [(start + timedelta(days=i)).isoformat() for i in range(days)]
 
 
 def bucket(pairs, keys):
     """pairs: list of (unix_seconds, amount). keys: list from day_keys.
     Return a dict {key: total} with EVERY key present (0 when nothing that day). A pair counts for the day of
     datetime.fromtimestamp(ts).strftime("%Y-%m-%d"); pairs whose day is not in keys are ignored; None timestamps are ignored."""
-    # TODO (local)
-    return {}
+    result = {key: 0.0 for key in keys}
+    for ts, amount in pairs:
+        if ts is None:
+            continue
+        try:
+            day = datetime.fromtimestamp(ts).strftime("%Y-%m-%d")
+        except (ValueError, OSError, OverflowError):
+            continue
+        if day in result:
+            result[day] += amount
+    return result
 
 
 def bars(series, keys, fmt=str):
     """HTML bar rows: one row per key. series is {key: value}. The widest bar is the largest value (100%).
     Row: <div class="bar-row"><span class="bar-label">MM-DD</span><span class="bar-track"><span class="bar-fill" style="width:P%"></span></span><span class="bar-value">fmt(value)</span></div>
     MM-DD is key[5:]. P is 0 when the largest value is 0. Round P to a whole number."""
-    # TODO (local)
-    return ""
+    if not keys:
+        return ""
+    max_val = max((v for v in series.values() if isinstance(v, (int, float)) and not isinstance(v, bool)), default=0)
+    parts = []
+    for key in keys:
+        val = series.get(key, 0) or 0
+        pct = round((val / max_val * 100) if max_val else 0)
+        label = key[5:] if len(key) >= 8 else "???"
+        row = f'<div class="bar-row"><span class="bar-label">{esc(label)}</span><span class="bar-track"><span class="bar-fill" style="width:{pct}%"></span></span><span class="bar-value">{fmt(val)}</span></div>'
+        parts.append(row)
+    return "".join(parts)
 
 
 def _cards():

@@ -13,12 +13,33 @@ KANBAN_DB = "/home/matty/.hermes/kanban.db"
 
 def parse_tool_calls(text):
     """text is the tool_calls column of a message: JSON text of a list like
-        [{"call_id": "...", "function": {"name": "write_file", "arguments": "{\\"path\\": \\"/x\\", ...}"}}]
+        [{"call_id": "...", "function": {"name": "write_file", "arguments": "{\"path\": \"/x\", ...}"}}]
     Return a list of (name, args_dict) tuples, one per call. arguments is itself JSON text: parse it too;
     if it does not parse to a dict, use {}. Return [] for None, "", bad JSON or anything that is not a list.
     Never raise."""
-    # TODO (local)
-    return []
+    try:
+        if not text or not isinstance(text, str):
+            return []
+        calls = json.loads(text)
+        if not isinstance(calls, list):
+            return []
+        result = []
+        for call in calls:
+            if not isinstance(call, dict):
+                continue
+            func = call.get("function", {})
+            if not isinstance(func, dict):
+                continue
+            name = func.get("name", "")
+            args_str = func.get("arguments", "{}")
+            try:
+                args = json.loads(args_str) if args_str else {}
+            except (json.JSONDecodeError, TypeError):
+                args = {}
+            result.append((name, args))
+        return result
+    except Exception:
+        return []
 
 
 def summarise_call(name, args):
@@ -31,8 +52,31 @@ def summarise_call(name, args):
       kanban_complete                   -> "complete: " + args.get("summary", "")
       anything else                     -> name + " " + json.dumps(args)
     Use args.get(key, "") so a missing key never raises. Newlines become spaces."""
-    # TODO (local)
-    return name
+    # Build description based on the rules
+    if name == "terminal":
+        cmd = args.get("command", "")
+        result = "$ " + cmd.replace("\n", " ")
+    elif name == "write_file":
+        path = args.get("path", "")
+        result = f"write {path}"
+    elif name == "read_file":
+        path = args.get("path", "")
+        result = f"read {path}"
+    elif name == "patch":
+        path = args.get("path", "")
+        result = f"edit {path}"
+    elif name == "search_files":
+        pattern = args.get("pattern", "")
+        result = f"search {pattern}"
+    elif name == "kanban_complete":
+        summary = args.get("summary", "")
+        result = f"complete: {summary}"
+    else:
+        result = f"{name} {json.dumps(args)}"
+    # Truncate to 140 chars with ellipsis
+    if len(result) > 140:
+        result = result[:139] + "…"
+    return result
 
 
 def _running():
