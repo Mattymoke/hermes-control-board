@@ -4,4 +4,4 @@ Each entry is a module name in this folder. Each module must define:
   ANCHOR = "short-id"   (letters, digits, hyphens)
   def render(): returns a string of safe HTML (the body, without the heading)
 """
-SECTIONS = ["command", "ask", "system", "roster", "costs", "activity", "logs", "files"]
+SECTIONS = ["alerts", "command", "asklocal", "system", "models", "roster", "costs", "activity", "logs", "files"]

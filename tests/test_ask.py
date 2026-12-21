@@ -62,7 +62,7 @@ def main():
     html = asklocal.render()
     check("ask section has the form", 'id="ask-form"' in html and 'name="prompt"' in html)
     check("ask section lists models", 'value="qwen3.5:9b"' in html)
-    check("ask is in SECTIONS", "ask" in __import__("sections").SECTIONS)
+    check("ask is in SECTIONS", "asklocal" in __import__("sections").SECTIONS)
     check("no TODO left in ask.py", "TODO" not in open(ask.__file__).read())
     print()
     print("ALL PASS" if not FAILS else f"{len(FAILS)} FAILED: {FAILS}")
