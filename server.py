@@ -24,7 +24,7 @@ STATIC = os.path.join(HERE, "static")
 CSRF_TOKEN = secrets.token_urlsafe(32)
 MAX_BODY = 64 * 1024
 # Page scripts, in load order (app.js first: the others use window.board). Missing files are skipped.
-SCRIPTS = ["app.js", "actions.js", "cardlinks.js", "ask.js", "filter.js", "templates.js"]
+SCRIPTS = ["app.js", "actions.js", "cardlinks.js", "ask.js", "filter.js", "templates.js", "boss.js"]
 TYPES = {".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".svg": "image/svg+xml", ".png": "image/png"}
 
@@ -144,6 +144,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._module_call("actions", "run", data)
         if path == "/api/ask":
             return self._module_call("ask", "run", data)
+        if path == "/api/boss":
+            return self._module_call("boss", "run", data)
         return self._json(404, {"ok": False, "error": "unknown endpoint"})
 
     def _module_call(self, module, func, data):

@@ -12,7 +12,7 @@ TITLE = "Alerts"
 ANCHOR = "alerts"
 POSITION = "top"     # shown above the tiles
 KANBAN_DB = settings.KANBAN_DB
-BUDGET_USD = 25.0
+BUDGET_USD = settings.BUDGET_USD
 
 # Every check below is a pure function: it gets numbers in and returns a LIST of alerts.
 # An alert is a tuple (level, text, href) where level is "error", "warn" or "info",

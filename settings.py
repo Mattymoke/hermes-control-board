@@ -213,3 +213,26 @@ def runs_on():
     """Short phrase for UI text, e.g. "runs on the RTX 5070" or "runs on this machine"."""
     g = gpu_name()
     return f"runs on the {g}" if g else "runs on this machine"
+
+
+# ---------------- Boss chat (cloud boss model that hands work to the local worker) ----------------
+# Models offered in the Boss chat; the first is the default. Override with board.json {"BOSS_MODELS": [...]}.
+BOSS_MODELS = _FILE.get("BOSS_MODELS") or [
+    "deepseek/deepseek-v4.1-flash",
+    "z-ai/glm-5.3",
+    "anthropic/claude-haiku-5.5",
+    "anthropic/claude-sonnet-5.5",
+]
+# Monthly team budget in US dollars: the Boss chat refuses new turns once this month's spend reaches it.
+BUDGET_USD = float(_get("BUDGET_USD", "BOARD_BUDGET_USD", 25.0))
+
+
+def cloud_key_present():
+    """True if an OpenRouter key is set (environment or Hermes .env). Only checks that one exists; never returns it."""
+    if os.environ.get("OPENROUTER_API_KEY"):
+        return True
+    for line in _read(os.path.join(HERMES_HOME, ".env")).splitlines():
+        name, _, value = line.partition("=")
+        if name.strip() == "OPENROUTER_API_KEY" and value.strip().strip("'\""):
+            return True
+    return False

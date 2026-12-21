@@ -210,3 +210,13 @@ section.extra { scroll-margin-top: 90px; }
 .live-panel code { font-size: 0.8rem; white-space: pre-wrap; word-break: break-all; }
 .template-picker { margin-bottom: 0.25rem; }
 #now, #all-cards, #past-cards { scroll-margin-top: 90px; }
+/* Boss chat */
+.boss-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.boss-log { max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.25rem; }
+.boss-msg { max-width: 85%; padding: 0.5rem 0.75rem; border-radius: 10px; line-height: 1.45; }
+.boss-me { align-self: flex-end; background: #2b3a5c; }
+.boss-boss { align-self: flex-start; background: #262b3b; border: 1px solid #3b4257; }
+.boss-text { white-space: pre-wrap; word-break: break-word; }
+.boss-actions { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: 0.85rem; color: var(--info); }
+.boss-form textarea { width: 100%; resize: vertical; }
+.boss-meta { font-size: 0.8rem; }

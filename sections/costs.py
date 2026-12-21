@@ -7,7 +7,7 @@ from sections.util import esc, fmt_time, bar, table
 
 TITLE = "Spend and tokens"
 ANCHOR = "costs"
-BUDGET_USD = 25.0
+BUDGET_USD = settings.BUDGET_USD
 WORKERS = settings.PROFILES
 
 
