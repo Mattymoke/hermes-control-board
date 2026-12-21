@@ -1,5 +1,5 @@
 """Layout tests: every section belongs to exactly one view, and the page has the sidebar shell.
-Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_layout.py"""
+Run: cd team-dashboard && python3 tests/test_layout.py"""
 import importlib
 import os
 import re

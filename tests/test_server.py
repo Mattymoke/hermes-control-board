@@ -1,4 +1,4 @@
-"""Server tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_server.py
+"""Server tests. Run: cd team-dashboard && python3 tests/test_server.py
 Starts the server on a spare port in a background thread and checks its routes and security."""
 import http.client
 import json

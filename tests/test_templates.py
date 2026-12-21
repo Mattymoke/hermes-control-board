@@ -1,4 +1,4 @@
-"""Template tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_templates.py"""
+"""Template tests. Run: cd team-dashboard && python3 tests/test_templates.py"""
 import json
 import os
 import sys
@@ -29,7 +29,7 @@ def main():
         b = t.get("body", "")
         check(f"{k}: body has Goal/Steps/Definition of done", all(w in b for w in ("Goal:", "Steps:", "Definition of done:")))
         check(f"{k}: body names an output path under WORK_ROOT", settings.WORK_ROOT + "/" in b)
-        check(f"{k}: body has no home path baked in", "/home/matty" not in b or settings.WORK_ROOT.startswith("/home/matty"))
+        check(f"{k}: body has no home path baked in", os.path.expanduser("~") not in b or settings.WORK_ROOT.startswith(os.path.expanduser("~")))
         check(f"{k}: body never uses ~", "~" not in b)
         check(f"{k}: body under 1200 chars", len(b) < 1200)
         check(f"{k}: title 3-120 chars, one line", 3 <= len(t.get("title", "")) <= 120 and "\n" not in t.get("title", ""))

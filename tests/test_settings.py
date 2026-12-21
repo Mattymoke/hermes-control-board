@@ -1,4 +1,4 @@
-"""settings.py tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_settings.py"""
+"""settings.py tests. Run: cd team-dashboard && python3 tests/test_settings.py"""
 import os
 import sys
 import tempfile

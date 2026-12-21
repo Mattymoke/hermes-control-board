@@ -1,4 +1,4 @@
-"""Ask-local tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_ask.py
+"""Ask-local tests. Run: cd team-dashboard && python3 tests/test_ask.py
 The model is NOT really called: _post and _installed are replaced by fakes."""
 import os
 import sys

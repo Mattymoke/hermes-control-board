@@ -1,4 +1,4 @@
-"""Action tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_actions.py
+"""Action tests. Run: cd team-dashboard && python3 tests/test_actions.py
 hermes is NOT really called: _hermes is replaced by a fake that records the arguments."""
 import json
 import os

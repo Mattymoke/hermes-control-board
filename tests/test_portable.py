@@ -1,5 +1,5 @@
-"""Portability tests: the board must not be tied to Matty's PC.
-Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_portable.py
+"""Portability tests: the board must not be tied to one PC.
+Run: cd team-dashboard && python3 tests/test_portable.py
 
 1. Static: no machine-specific values outside settings.py.
 2. Fake machine: build the whole board against a tiny fake Hermes install (one worker, a different model,
@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAILS = []
 
 FORBIDDEN = [
-    (r"/home/matty", "a /home/matty path"),
+    (re.escape(os.path.expanduser("~")), "a path in this user's home folder"),
     (r"11434", "the Ollama port (use settings.OLLAMA_URL)"),
     (r"RTX 5070", "the GPU name (use settings.runs_on())"),
     (r"CachyOS", "this PC's OS name"),
@@ -93,7 +93,7 @@ def fake_machine():
         menu = subprocess.run([sys.executable, "-c", "import templates; print(templates.options_html(lambda s: s))"],
                               env=env, capture_output=True, text=True, timeout=60, cwd=ROOT).stdout
         check("fake machine: templates for missing workers hidden", "Research a question" not in menu and "Summarise a file" in menu)
-        check("fake machine: no real paths leak", "/home/matty/.hermes" not in page)
+        check("fake machine: no real paths leak", os.path.expanduser("~/.hermes") not in page)
         os.remove(os.path.join(home, "kanban.db"))          # brand-new install: no board yet
         r = subprocess.run([sys.executable, os.path.join(ROOT, "build_dashboard.py"), "--out", out],
                            env=env, capture_output=True, text=True, timeout=120, cwd=tmp)

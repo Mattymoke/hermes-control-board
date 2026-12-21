@@ -1,4 +1,4 @@
-"""Extra action checks found in review. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_actions_hardening.py"""
+"""Extra action checks found in review. Run: cd team-dashboard && python3 tests/test_actions_hardening.py"""
 import os
 import sys
 import tempfile

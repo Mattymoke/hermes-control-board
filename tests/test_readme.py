@@ -1,4 +1,4 @@
-"""README checks. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_readme.py"""
+"""README checks. Run: cd team-dashboard && python3 tests/test_readme.py"""
 import os
 import re
 import sys
@@ -26,7 +26,7 @@ def main():
     for want in ("./install.sh --enable", "ssh -L 8787:127.0.0.1:8787", "BOARD_HERMES_HOME", "model-mode.py", "enable-linger"):
         check(f"mentions {want}", want in r)
     check("no leftover instruction text", "Mention --port" not in r and "cp .../hermes-dashboard.service" not in r)
-    check("no copy of the old service file", "cp /home/matty/agent-work/team-dashboard/hermes-dashboard.service" not in r)
+    check("no copy of the old service file", "cp " + os.path.expanduser("~/agent-work/team-dashboard/hermes-dashboard.service") not in r)
     check("Files lists install.sh and settings.py", "install.sh" in r.split("## Files")[1] and "settings.py" in r.split("## Files")[1])
     check("Files no longer lists hermes-dashboard.service", "hermes-dashboard.service" not in r.split("## Files")[1].split("## Credits")[0])
     print()

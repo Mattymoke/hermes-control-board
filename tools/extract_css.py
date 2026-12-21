@@ -1,5 +1,5 @@
 """One-off: move the CSS inside build_dashboard.py into static/style.css and link it instead.
-Run once: cd /home/matty/agent-work/team-dashboard && python3 tools/extract_css.py"""
+Run once: cd team-dashboard && python3 tools/extract_css.py"""
 import os
 import re
 import sys

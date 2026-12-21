@@ -1,4 +1,4 @@
-"""Boss chat backend tests (Hermes is mocked: no paid calls). Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_boss.py"""
+"""Boss chat backend tests (Hermes is mocked: no paid calls). Run: cd team-dashboard && python3 tests/test_boss.py"""
 import json
 import os
 import subprocess

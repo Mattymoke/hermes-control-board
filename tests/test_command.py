@@ -1,4 +1,4 @@
-"""Command center tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_command.py"""
+"""Command center tests. Run: cd team-dashboard && python3 tests/test_command.py"""
 import os
 import sys
 from html.parser import HTMLParser

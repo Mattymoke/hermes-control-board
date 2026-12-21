@@ -1,4 +1,4 @@
-"""Card status tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_cardstatus.py"""
+"""Card status tests. Run: cd team-dashboard && python3 tests/test_cardstatus.py"""
 import os
 import sys
 

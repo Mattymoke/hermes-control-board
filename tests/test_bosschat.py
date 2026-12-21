@@ -1,4 +1,4 @@
-"""Boss chat section tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_bosschat.py"""
+"""Boss chat section tests. Run: cd team-dashboard && python3 tests/test_bosschat.py"""
 import os
 import sys
 from html.parser import HTMLParser

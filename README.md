@@ -111,7 +111,7 @@ Steps: create sections/<name>.py with TITLE, ANCHOR, render() (and KEEP = True i
 
 ## Tests
 
-    cd /home/matty/agent-work/team-dashboard && python3 tests/run_all.py
+    cd team-dashboard && python3 tests/run_all.py
 One line on what they cover and that action tests use a fake hermes, so they never touch the real board.
 
 ## Files

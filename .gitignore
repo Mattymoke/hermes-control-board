@@ -1,4 +1,23 @@
+# build output and caches
 __pycache__/
 *.pyc
 dashboard.html
 _staging/
+
+# never commit secrets or local machine settings
+.env
+.env.*
+*.env
+*.key
+*.pem
+secrets*
+credentials*
+auth.json
+board.json
+
+# local data
+*.db
+*.sqlite
+*.log
+*.bak
+*.bak-*

@@ -1,4 +1,4 @@
-"""Live feed + trends tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_phase4.py"""
+"""Live feed + trends tests. Run: cd team-dashboard && python3 tests/test_phase4.py"""
 import json
 import os
 import sys

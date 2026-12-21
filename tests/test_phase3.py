@@ -1,4 +1,4 @@
-"""Models + alerts tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_phase3.py"""
+"""Models + alerts tests. Run: cd team-dashboard && python3 tests/test_phase3.py"""
 import os
 import sys
 

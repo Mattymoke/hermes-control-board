@@ -1,4 +1,4 @@
-"""What the browser form really sends. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_actions_form.py"""
+"""What the browser form really sends. Run: cd team-dashboard && python3 tests/test_actions_form.py"""
 import os
 import sys
 

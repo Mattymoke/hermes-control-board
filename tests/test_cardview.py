@@ -1,4 +1,4 @@
-"""Card page tests. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/test_cardview.py
+"""Card page tests. Run: cd team-dashboard && python3 tests/test_cardview.py
 Uses real cards on the board (read-only)."""
 import os
 import sqlite3

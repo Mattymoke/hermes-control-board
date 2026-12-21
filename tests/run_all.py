@@ -1,4 +1,4 @@
-"""Run every test file in tests/ and print one summary. Run: cd /home/matty/agent-work/team-dashboard && python3 tests/run_all.py"""
+"""Run every test file in tests/ and print one summary. Run: cd team-dashboard && python3 tests/run_all.py"""
 import glob
 import os
 import subprocess

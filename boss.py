@@ -1,4 +1,4 @@
-"""Boss chat (POST /api/boss): Matty talks to a cloud boss model on OpenRouter, which plans the work and hands it
+"""Boss chat (POST /api/boss): you talk to a cloud boss model on OpenRouter, which plans the work and hands it
 to the local worker as kanban cards. It runs through Hermes's own boss profile (`hermes chat`), so it uses the boss's
 personality and Hermes's tools. It has the same reach as Claude Code (shell, files, web, browser, the board);
 Hermes auto-denies commands its safety check marks dangerous. Every turn is logged under the boss in Spend."""
@@ -23,20 +23,20 @@ TIMEOUT = 600           # seconds per chat turn (40 real steps can take a while)
 SESSION_RE = re.compile(r"^[A-Za-z0-9_-]{8,128}$")
 _BUSY = threading.Lock()   # one boss turn at a time (a double click must not start two paid turns)
 
-PREAMBLE = """[Control board] Matty is talking to you from the Hermes Control Board.
+PREAMBLE = """[Control board] The owner is talking to you from the Hermes Control Board.
 You are the Boss. Hand work to the local worker first by creating kanban cards (assignee "local").
 Every card body must stand alone: a one-line Goal, Inputs with full paths (never "~"), numbered Steps,
 a Definition of done, and an output path under {work_root}/boss-jobs/ (never inside {work_root}/team-dashboard).
 Tell local, in every card, to put the key result (the answer, or a short summary of it) in its kanban_complete summary.
 You can run commands, read and edit files and search the web yourself: use that to check local's work, and do quick
-jobs directly when a card would be overkill. Ask Matty before anything that deletes data, installs or removes software,
+jobs directly when a card would be overkill. Ask the owner before anything that deletes data, installs or removes software,
 changes system settings, or spends money. Keep each card small (one file or one function);
 split bigger jobs into several cards chained with parents. End each body with
 "Fallback worker if this is too much for local: <worker>".
-Never create cards that delete, purge or reinstall anything unless Matty says yes in this chat.
-Reply briefly: say which cards you created (with their ids) or what you need from Matty.
+Never create cards that delete, purge or reinstall anything unless the owner says yes in this chat.
+Reply briefly: say which cards you created (with their ids) or what you need from the owner.
 
-Matty says:
+The owner says:
 """
 
 
@@ -128,7 +128,7 @@ def parse_events(text):
 
 
 def action_line(name, args):
-    """One plain-English line for a boss tool call, for Matty to read. args is a dict (may be empty).
+    """One plain-English line for a boss tool call, for the owner to read. args is a dict (may be empty).
       kanban_create  -> f'created "{title}" for {assignee}'          (title/assignee from args; assignee "" -> "unassigned")
       kanban_comment -> f"commented on {task_id}"
       kanban_show    -> f"read card {task_id}"
