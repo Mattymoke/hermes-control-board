@@ -65,6 +65,9 @@ def fake_machine():
         dst = sqlite3.connect(os.path.join(home, "kanban.db"))
         src.backup(dst)
         src.close()
+        for (table,) in dst.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
+            dst.execute(f'DELETE FROM "{table}"')   # same tables, no rows: a brand-new install
+        dst.commit()
         dst.close()
         work = os.path.join(tmp, "work")
         os.makedirs(work)
