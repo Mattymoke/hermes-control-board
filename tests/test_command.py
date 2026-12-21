@@ -51,9 +51,9 @@ def main():
     forms = [a for tag, a in tags if tag == "form"]
     check("one create_card form", len(forms) == 1 and forms[0].get("data-action") == "create_card")
     names = {a.get("name") for tag, a in tags if tag in ("input", "select", "textarea")}
-    check("form fields are title, assignee, fallback, body", names == {"title", "assignee", "fallback", "body"})
+    check("form fields are title, assignee, fallback, body, template", names == {"title", "assignee", "fallback", "body", "template"})
     sel = [a for tag, a in tags if tag == "option"]
-    check("worker list has 5 workers + fallback options (1 none + 4)", len(sel) == 10)
+    check("worker list has 5 workers + fallback options (1 none + 4) and template picker (7)", len(sel) == 17)
     check("local selected as worker, coder as fallback",
           'value="local" selected' in html and 'value="coder" selected' in html)
     check("submit button exists", any(b.get("type") == "submit" for b in buttons))
