@@ -53,7 +53,7 @@ def main():
     names = {a.get("name") for tag, a in tags if tag in ("input", "select", "textarea")}
     check("form fields are title, assignee, fallback, body", names == {"title", "assignee", "fallback", "body"})
     sel = [a for tag, a in tags if tag == "option"]
-    check("worker list has 5 workers + fallback options (1 none + 4)", len(sel) == 10)
+    check("worker, fallback and template options (5 + 1 none + 4 + 7 templates)", len(sel) == 17)
     check("local selected as worker, coder as fallback",
           'value="local" selected' in html and 'value="coder" selected' in html)
     check("submit button exists", any(b.get("type") == "submit" for b in buttons))
