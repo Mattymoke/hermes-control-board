@@ -1,6 +1,7 @@
 """Ask local: a chat box to the free local model."""
 from sections import util
 from sections.util import esc
+import settings
 
 TITLE = "Ask local"
 ANCHOR = "ask"
@@ -20,6 +21,6 @@ def render():
 <label>Question <textarea name="prompt" required rows="4" maxlength="8000" placeholder="Explain this error, draft a message, summarise some text…"></textarea></label>
 <div class="row"><label>Model <select name="model">{opts}</select></label>
 <label>System prompt (optional) <input name="system" maxlength="2000" placeholder="You are a concise Linux expert."></label></div>
-<button class="btn primary" type="submit">Ask</button> <span class="ask-meta muted">Free · runs on the RTX 5070 · waits if a worker is using the model</span>
+<button class="btn primary" type="submit">Ask</button> <span class="ask-meta muted">Free · {esc(settings.runs_on())} · waits if a worker is using the model</span>
 </form>
 <div id="ask-answer" class="panel ask-answer hidden"></div>"""

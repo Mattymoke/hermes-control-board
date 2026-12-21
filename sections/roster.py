@@ -2,15 +2,17 @@ import os
 import re
 import sqlite3
 
+import settings
+
 from sections.util import esc, fmt_time, fmt_duration, badge, table
 
 TITLE = "Team roster"
 ANCHOR = "roster"
-KANBAN_DB = "/home/matty/.hermes/kanban.db"
+KANBAN_DB = settings.KANBAN_DB
 ROLES = {
     "boss": "Plans requests and hands out cards",
     "local": "Summaries, extraction, short scripts, read-only checks",
-    "sysadmin": "CachyOS, Docker, networking, home lab",
+    "sysadmin": "Linux, Docker, networking, home lab",
     "coder": "Multi-file code, debugging, tests",
     "researcher": "Web research, comparisons, docs",
     "writer": "Polished write-ups, emails, reports",
@@ -19,10 +21,7 @@ ROLES = {
 
 def _model_info(name):
     """Return (model, where) read from the worker's config.yaml."""
-    if name == "boss":
-        path = os.path.expanduser("~/.hermes/config.yaml")
-    else:
-        path = os.path.expanduser(f"~/.hermes/profiles/{name}/config.yaml")
+    path = settings.config_path(name)
     try:
         text = open(path, encoding="utf-8", errors="replace").read()
     except OSError:
@@ -72,7 +71,8 @@ def _run_stats():
 def render():
     stats = _run_stats()
     rows = []
-    for name, role in ROLES.items():
+    for name in settings.PROFILES:
+        role = ROLES.get(name, "")
         model, where = _model_info(name)
         s = stats.get(name)
         if name == "boss" or not s:

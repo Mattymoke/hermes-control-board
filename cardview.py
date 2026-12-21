@@ -3,9 +3,10 @@ import json
 import sqlite3
 
 from sections.util import esc, fmt_time, fmt_duration, badge, table
+import settings
 
-KANBAN_DB = "/home/matty/.hermes/kanban.db"
-WORKERS = ["local", "sysadmin", "coder", "researcher", "writer"]
+KANBAN_DB = settings.KANBAN_DB
+WORKERS = settings.WORKERS
 STATUS_KIND = {"done": "done", "running": "running", "ready": "ready", "todo": "muted",
                "blocked": "blocked", "archived": "muted", "review": "ready", "triage": "muted"}
 

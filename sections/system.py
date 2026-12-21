@@ -5,6 +5,7 @@ import shutil
 import urllib.request
 
 from sections.util import esc, kv, bar, badge, fmt_duration, fmt_bytes, run_cmd
+import settings
 
 TITLE = "System health"
 ANCHOR = "system"
@@ -20,7 +21,7 @@ def _gateway_panel():
         if secs.isdigit():
             uptime = fmt_duration(int(secs))
     tick = "—"
-    log = os.path.expanduser("~/.hermes/logs/gateway.log")
+    log = os.path.join(settings.LOGS_DIR, "gateway.log")
     if os.path.exists(log):
         with open(log, encoding="utf-8", errors="replace") as f:
             for line in collections.deque(f, maxlen=500):
@@ -49,12 +50,12 @@ def _machine_panel():
 
 def _ollama_panel():
     try:
-        with urllib.request.urlopen("http://127.0.0.1:11434/api/version", timeout=3) as r:
+        with urllib.request.urlopen(settings.OLLAMA_URL + "/api/version", timeout=3) as r:
             version = json.loads(r.read()).get("version", "?")
-        with urllib.request.urlopen("http://127.0.0.1:11434/api/ps", timeout=3) as r:
+        with urllib.request.urlopen(settings.OLLAMA_URL + "/api/ps", timeout=3) as r:
             models = json.loads(r.read()).get("models", [])
     except Exception:
-        return badge("down", "blocked") + "<p>Ollama not reachable on 127.0.0.1:11434.</p>"
+        return badge("down", "blocked") + f"<p>Ollama not reachable at {esc(settings.OLLAMA_URL)}.</p>"
     parts = [kv([("Ollama", badge("running", "done")), ("Version", esc(version))])]
     if not models:
         parts.append("<p>No model loaded right now (it loads on the next local card).</p>")

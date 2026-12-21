@@ -10,9 +10,10 @@ import re
 import subprocess
 import tempfile
 import urllib.request
+import settings
 
-HERMES = os.path.expanduser("~/.local/bin/hermes")
-WORKERS = ["local", "sysadmin", "coder", "researcher", "writer"]
+HERMES = settings.HERMES_BIN
+WORKERS = settings.WORKERS
 TASK_ID = re.compile(r"^t_[0-9a-f]{6,16}$")
 
 
@@ -190,11 +191,11 @@ def resume(data):
 def unload_model(data):
     """Fields: model (must be currently loaded in Ollama). Frees its VRAM; it reloads on next use."""
     model = data.get("model")
-    with urllib.request.urlopen("http://127.0.0.1:11434/api/ps", timeout=3) as r:
+    with urllib.request.urlopen(settings.OLLAMA_URL + "/api/ps", timeout=3) as r:
         loaded = [m.get("name") for m in json.loads(r.read()).get("models", [])]
     if model not in loaded:
         raise Invalid("model is not loaded")
-    req = urllib.request.Request("http://127.0.0.1:11434/api/generate",
+    req = urllib.request.Request(settings.OLLAMA_URL + "/api/generate",
                                  data=json.dumps({"model": model, "keep_alive": 0}).encode(),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:

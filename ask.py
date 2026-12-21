@@ -1,14 +1,15 @@
-"""Ask the local model a question straight from the control board (POST /api/ask). Free: runs on the RTX 5070."""
+"""Ask the local model a question straight from the control board (POST /api/ask). Free: runs on this machine."""
 import json
 import time
 import urllib.request
+import settings
 
-OLLAMA = "http://127.0.0.1:11434"
-DEFAULT_MODEL = "qwen3.5-9b-64k:latest"
+OLLAMA = settings.OLLAMA_URL
+DEFAULT_MODEL = settings.LOCAL_MODEL if ":" in settings.LOCAL_MODEL else settings.LOCAL_MODEL + ":latest"
 
 
 def _installed():
-    """Names of the models Ollama has installed, e.g. ["qwen3.5-9b-64k:latest", "qwen3.5:9b"]."""
+    """Names of the models Ollama has installed, e.g. ["my-model:latest", "other:7b"]."""
     with urllib.request.urlopen(f"{OLLAMA}/api/tags", timeout=5) as r:
         return [m["name"] for m in json.loads(r.read()).get("models", [])]
 

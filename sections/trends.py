@@ -5,11 +5,12 @@ import time
 from datetime import date, datetime, timedelta
 
 from sections.util import esc
+import settings
 
 TITLE = "Trends (14 days)"
 ANCHOR = "trends"
-KANBAN_DB = "/home/matty/.hermes/kanban.db"
-WORKERS = ["boss", "local", "sysadmin", "coder", "researcher", "writer"]
+KANBAN_DB = settings.KANBAN_DB
+WORKERS = settings.PROFILES
 
 
 def day_keys(days, today):
@@ -64,7 +65,7 @@ def _cards():
 def _spend():
     pairs = []
     for name in WORKERS:
-        path = os.path.expanduser("~/.hermes/state.db" if name == "boss" else f"~/.hermes/profiles/{name}/state.db")
+        path = settings.state_db(name)
         if not os.path.exists(path):
             continue
         c = sqlite3.connect(f"file:{path}?mode=ro", uri=True)

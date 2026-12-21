@@ -4,10 +4,11 @@ import urllib.request
 
 from sections import util
 from sections.util import esc, fmt_bytes, badge, table
+import settings
 
 TITLE = "Local models"
 ANCHOR = "models"
-OLLAMA = "http://127.0.0.1:11434"
+OLLAMA = settings.OLLAMA_URL
 
 
 def _get(path):
