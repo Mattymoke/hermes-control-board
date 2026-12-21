@@ -13,19 +13,30 @@ To auto-start, run: mkdir -p ~/.config/systemd/user ; cp .../hermes-dashboard.se
 
 Stop with: systemctl --user disable --now hermes-dashboard
 
+## Start it at login (optional)
+Copy the unit file and enable it (these change your user services, so run them yourself):
+
+    mkdir -p ~/.config/systemd/user
+    cp /home/matty/agent-work/team-dashboard/hermes-dashboard.service ~/.config/systemd/user/
+    systemctl --user enable --now hermes-dashboard
+
+To stop it starting at login: systemctl --user disable --now hermes-dashboard
+
 ## What is on the board
 
 - Alerts: gateway, pause status, card states, spend warnings, machine health, and log alerts
-- Command center: create a new card, comment, unblock, reassign, archive, pause or resume Hermes
+- Command center (with card templates): create a new card, comment, unblock, reassign, archive, pause or resume Hermes
+- Working on now: cards currently in todo or ready with an open task
+- Live worker feed: current tool calls and summaries from active workers
 - Ask local: use the local model to answer questions about your system or files
 - System health: uptime, memory usage, CPU load, disk space
 - Local models: list of models installed and loaded in Ollama with unload button
 - Team roster: cards on each worker plus who is running what command
 - Spend and tokens: total spend estimate and token counts by model
+- Trends (14 days): recent activity grouped by day
 - Activity feed: recent events from the kanban system
 - Warnings and errors: collected alerts routed to their target sections
 - Worker output: current stdout/stderr from running workers
-- Working on now: cards currently in todo or ready with an open task
 - All cards: search and filter by status, assignee, priority, tags
 - Past cards: archived tasks that are no longer in the active board
 
@@ -75,6 +86,7 @@ One line on what they cover and that action tests use a fake hermes, so they nev
 - tests/: unit tests that mock hermes calls so they never affect the real board.
 - tools/: utilities for scraping agent outputs and building reports.
 - hermes-dashboard.service: systemd user service for auto-start on login.
+- templates.py: card templates for the Command center.
 
 ## Credits
 
