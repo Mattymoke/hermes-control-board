@@ -134,3 +134,7 @@ One line on what they cover and that action tests use a fake hermes, so they nev
 ## Credits
 
 Built by the local worker (Qwen 3.5 9B on the RTX 5070) from cards written by the Boss.
+
+## License
+
+MIT: see LICENSE.
