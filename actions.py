@@ -69,18 +69,22 @@ def noop(data):
 
 
 def create_card(data):
-    """Fields: title (3-120, one line), assignee (a worker), body (1-20000), fallback ("" or a worker other than local).
+    """Fields: title (3-120, one line), assignee (a worker), body (1-20000), fallback (" or a worker other than local).
     Command: hermes kanban create <title> --assignee <assignee> --max-retries 1 --body-file <tmpfile> --created-by control-board --json
-    If fallback is set, append to the body: "\\n\\nFallback worker if this is too much for local: <fallback>"
+    If fallback is set, append to the body: "\n\nFallback worker if this is too much for local: <fallback>"
     Write the body to a NamedTemporaryFile (mode "w", suffix ".md", delete=False), run, then os.unlink it in a finally block.
     On success parse the JSON output and return {"ok": True, "message": f"Created {id}", "task_id": id}."""
     title = _text(data, "title", 3, 120, one_line=True)
     assignee = _worker(data, "assignee")
     fallback = ""
     if "fallback" in data:
-        fallback = _text(data, "fallback", 1, 64)
-        if fallback not in WORKERS or fallback == "local":
-            raise Invalid("fallback must be empty or a worker other than local")
+        raw = data.get("fallback")
+        if raw is None or (isinstance(raw, str) and raw.strip() == ""):
+            pass  # empty fallback: no fallback line
+        else:
+            fallback = _text(data, "fallback", 1, 64)
+            if fallback not in WORKERS or fallback == "local":
+                raise Invalid("fallback must be a worker other than local")
     
     body = _text(data, "body", 1, 20000)
     if fallback:
@@ -119,12 +123,16 @@ def unblock(data):
     """Fields: task_id, reason (optional, 0-300, one line). Command: hermes kanban unblock <task_id>
     and, only if reason is not empty, add: --reason <reason>.  Success message: f"Unblocked {task_id}."""
     task_id = _task_id(data)
-    reason = data.get("reason", "")
     
     cmd = ["kanban", "unblock", task_id]
-    if reason:
-        reason_validated = _text(data, "reason", 0, 300, one_line=True)
-        cmd.extend(["--reason", reason_validated])
+    if "reason" in data:
+        raw = data.get("reason")
+        if raw is None or (isinstance(raw, str) and raw.strip() == ""):
+            # empty reason: add no --reason flag
+            pass
+        else:
+            reason_validated = _text(data, "reason", 0, 300, one_line=True)
+            cmd.extend(["--reason", reason_validated])
     
     code, out = _hermes(cmd)
     return _result(code, out, f"Unblocked {task_id}")
@@ -156,12 +164,13 @@ def pause(data):
     # _text strips and validates; empty/missing uses default, multi-line propagates Invalid
     reason = data.get("reason")
     try:
-        reason = _text(data, "reason", 0, 200, one_line=True)
-    except Invalid:
-        if reason is None or reason == "":
+        raw = data.get("reason")
+        if raw is None or (isinstance(raw, str) and raw.strip() == ""):
             reason = "paused from control board"
         else:
-            raise
+            reason = _text(data, "reason", 0, 200, one_line=True)
+    except Invalid:
+        raise
     
     cmd = ["pause"]
     if reason != "":
