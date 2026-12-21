@@ -2,6 +2,7 @@
 """Build the Hermes Team Dashboard HTML page from the kanban board data."""
 
 import html
+import os
 import sqlite3
 import time
 from datetime import datetime
@@ -422,16 +423,18 @@ def render_extra_sections():
 
 def main():
     import argparse
-    p = argparse.ArgumentParser(description="Hermes Team Dashboard")
+    p = argparse.ArgumentParser(description="Hermes Control Board")
     p.add_argument("--serve", action="store_true", help="run a live web server instead of writing the file once")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8787)
+    p.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "dashboard.html"),
+                   help="where to write the one-off snapshot (default: dashboard.html next to this file)")
     args = p.parse_args()
     if args.serve:
         import server
         server.serve(args.host, args.port)
         return
-    output_path = "/home/matty/agent-work/team-dashboard/dashboard.html"
+    output_path = args.out
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(build_page())
     print(f"Dashboard written to {output_path}")

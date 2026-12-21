@@ -157,7 +157,15 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(200 if result.get("ok") else 400, result)
 
 
+LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+
+
 def serve(host="127.0.0.1", port=8787):
+    if host not in LOOPBACK:
+        # The board can pause Hermes and create cards, and it has no login. Never expose it on the network.
+        raise SystemExit(f"Refusing to listen on {host}: the control board has no login, so it only listens on 127.0.0.1.\n"
+                         f"From another computer, use an SSH tunnel:  ssh -L {port}:127.0.0.1:{port} you@this-server\n"
+                         f"then open http://127.0.0.1:{port}/ on that computer.")
     util.CONTEXT = {"live": True, "csrf": CSRF_TOKEN, "port": port}
     server = ThreadingHTTPServer((host, port), Handler)
     print(f"Control board live at http://{host}:{port}/  (Ctrl+C to stop)", flush=True)
