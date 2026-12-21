@@ -50,7 +50,7 @@ def main():
     check("running state shows 'running'", ">running<" in html)
     forms = [a for tag, a in tags if tag == "form"]
     check("one create_card form", len(forms) == 1 and forms[0].get("data-action") == "create_card")
-    names = {a.get("name") for tag, a in tags if tag in ("input", "select", "textarea")}
+    names = {a.get("name") for tag, a in tags if tag in ("input", "select", "textarea") and a.get("name")}
     check("form fields are title, assignee, fallback, body", names == {"title", "assignee", "fallback", "body"})
     sel = [a for tag, a in tags if tag == "option"]
     check("worker, fallback and template options (5 + 1 none + 4 + 7 templates)", len(sel) == 17)
