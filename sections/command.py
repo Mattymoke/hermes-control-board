@@ -6,6 +6,7 @@ from sections.util import esc, badge
 
 TITLE = "Command center"
 ANCHOR = "command"
+POSITION = "top"     # shown above the tiles
 KEEP = True          # live refresh must not wipe a half-typed form
 WORKERS = ["local", "sysadmin", "coder", "researcher", "writer"]
 FALLBACKS = ["coder", "researcher", "writer", "sysadmin"]

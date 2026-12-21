@@ -173,6 +173,7 @@ def build_html(data, active=None, past=None, extra=None):
     html_parts.append('    </div>')
 
     html_parts.append('<!--NAV-->')
+    html_parts.append('<!--TOP-->')
 
     html_parts.append(f'''    <div class="stats-row" id="nav-placeholder">
         <div class="stat-tile">
@@ -241,7 +242,10 @@ def build_html(data, active=None, past=None, extra=None):
 ''')
 
     extra = extra or ("", [])
-    html_parts.append(extra[0])
+    top_html, _, rest_html = extra[0].partition("<!--SPLIT-->")
+    if not _:
+        top_html, rest_html = "", extra[0]
+    html_parts.append(rest_html)
 
     html_parts.append('''
     <div class="workers-section">
@@ -382,19 +386,20 @@ def build_html(data, active=None, past=None, extra=None):
 ''')
 
     page = ''.join(html_parts)
-    links = [("now", "Now")]
-    links += [(a, t) for a, t in (extra[1] if extra else [])]
+    nav_items = list(extra[1]) if extra else []
+    cut = nav_items.index((None, None)) if (None, None) in nav_items else 0
+    links = nav_items[:cut] + [("now", "Now")] + nav_items[cut + 1:]
     links += [("all-cards", "All cards"), ("past-cards", "Past cards")]
     nav_html = '<nav class="topnav">' + ''.join(f'<a href="#{html.escape(a)}">{html.escape(t)}</a>' for a, t in links) + '</nav>'
-    return page.replace('<!--NAV-->', nav_html, 1)
+    return page.replace('<!--NAV-->', nav_html, 1).replace('<!--TOP-->', top_html, 1)
 
 
 def render_extra_sections():
     """Render every module listed in sections.SECTIONS. A failing section shows an error box instead of breaking the page."""
     import html as _html
     from sections import SECTIONS
-    out = []
-    nav = []
+    out, nav = [], []
+    top, top_nav = [], []
     for name in SECTIONS:
         try:
             mod = importlib.import_module(f"sections.{name}")
@@ -404,9 +409,15 @@ def render_extra_sections():
             title, anchor = name, name
             body = f'<div class="section-error">This section failed: {_html.escape(repr(exc))}</div>'
         cls = "extra keep" if getattr(mod, "KEEP", False) else "extra"
-        out.append(f'<section class="{cls}" id="{_html.escape(anchor)}"><h2>{_html.escape(title)}</h2>{body}</section>')
-        nav.append((anchor, title))
-    return "\n".join(out), nav
+        block = f'<section class="{cls}" id="{_html.escape(anchor)}"><h2>{_html.escape(title)}</h2>{body}</section>'
+        if getattr(mod, "POSITION", "") == "top":
+            top.append(block)
+            top_nav.append((anchor, title))
+        else:
+            out.append(block)
+            nav.append((anchor, title))
+    # Top sections (POSITION = "top") go above the tiles; SPLIT marks where they end.
+    return "\n".join(top) + "<!--SPLIT-->" + "\n".join(out), top_nav + [(None, None)] + nav
 
 
 def main():

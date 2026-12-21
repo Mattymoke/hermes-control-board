@@ -197,3 +197,6 @@ a.card-link:hover { text-decoration: underline; }
 .filter-count { font-size: 0.85rem; }
 .workers-section { scroll-margin-top: 60px; }
 section.extra { scroll-margin-top: 60px; }
+.kv-v a { color: var(--info); }
+#alerts h2 { display: none; }
+#alerts { margin-bottom: 1rem; }

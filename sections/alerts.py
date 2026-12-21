@@ -8,6 +8,7 @@ from sections.util import esc, run_cmd
 
 TITLE = "Alerts"
 ANCHOR = "alerts"
+POSITION = "top"     # shown above the tiles
 KANBAN_DB = "/home/matty/.hermes/kanban.db"
 BUDGET_USD = 25.0
 
