@@ -4,12 +4,14 @@ import shutil
 import sqlite3
 import time
 
+import settings
+
 from sections.util import esc, run_cmd
 
 TITLE = "Alerts"
 ANCHOR = "alerts"
 POSITION = "top"     # shown above the tiles
-KANBAN_DB = "/home/matty/.hermes/kanban.db"
+KANBAN_DB = settings.KANBAN_DB
 BUDGET_USD = 25.0
 
 # Every check below is a pure function: it gets numbers in and returns a LIST of alerts.
@@ -105,7 +107,7 @@ def gather():
     alerts = []
     tries = [
         lambda: gateway_alerts((run_cmd(["systemctl", "--user", "is-active", "hermes-gateway"]) or "").strip() or None),
-        lambda: paused_alerts(os.path.exists(os.path.expanduser("~/.hermes/ESTOP"))),
+        lambda: paused_alerts(os.path.exists(settings.ESTOP)),
         lambda: card_alerts(*_card_counts()),
         lambda: spend_alerts(sum(r["cost"] for r in __import__("sections.costs", fromlist=["_usage"])._usage())),
         lambda: machine_alerts(100 * shutil.disk_usage(os.path.expanduser("~")).used / shutil.disk_usage(os.path.expanduser("~")).total, *_gpu()),

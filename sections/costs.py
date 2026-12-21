@@ -1,4 +1,5 @@
 import os
+import settings
 import sqlite3
 from datetime import datetime
 
@@ -7,13 +8,11 @@ from sections.util import esc, fmt_time, bar, table
 TITLE = "Spend and tokens"
 ANCHOR = "costs"
 BUDGET_USD = 25.0
-WORKERS = ["boss", "local", "sysadmin", "coder", "researcher", "writer"]
+WORKERS = settings.PROFILES
 
 
 def _db_path(name):
-    if name == "boss":
-        return os.path.expanduser("~/.hermes/state.db")
-    return os.path.expanduser(f"~/.hermes/profiles/{name}/state.db")
+    return settings.state_db(name)
 
 
 def _usage():
@@ -67,7 +66,6 @@ def render():
     cells = [[f'<b>{esc(r["worker"])}</b>', esc(r["model"]), esc(r["provider"]), esc(f'{r["calls"]:,}'),
               esc(f'{r["in"]:,}'), esc(f'{r["out"]:,}'), esc(f'{r["cache"]:,}'), esc(f'${r["cost"]:.4f}'), esc(fmt_time(r["last"]))]
              for r in rows]
-    note = ('<p style="color: var(--muted)">Local runs on the RTX 5070 and costs nothing; any cost on a local row comes from '
-            'paid helper models (titles, summaries). Claude Code is billed separately and not shown.</p>')
+    note = f'<p style="color: var(--muted)">Local {settings.runs_on()} and costs nothing; any cost on a local row comes from paid helper models (titles, summaries). Claude Code is billed separately and not shown.</p>'
     return panels + "<h3>By worker and model</h3>" + table(
         ["Worker", "Model", "Provider", "Calls", "Input tokens", "Output tokens", "Cache read", "Cost (USD)", "Last used"], cells) + note

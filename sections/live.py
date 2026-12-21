@@ -1,6 +1,7 @@
 """Live worker feed: the last tool calls of every worker that is running a card right now."""
 import json
 import os
+import settings
 import sqlite3
 import time
 
@@ -8,7 +9,7 @@ from sections.util import esc, fmt_duration, table
 
 TITLE = "Live worker feed"
 ANCHOR = "live"
-KANBAN_DB = "/home/matty/.hermes/kanban.db"
+KANBAN_DB = settings.KANBAN_DB
 
 
 def parse_tool_calls(text):
@@ -88,7 +89,7 @@ def _running():
 
 
 def _recent_calls(profile, title, limit=8):
-    path = os.path.expanduser(f"~/.hermes/profiles/{profile}/state.db")
+    path = settings.state_db(profile)
     if not os.path.exists(path):
         return []
     c = sqlite3.connect(f"file:{path}?mode=ro", uri=True)

@@ -1,5 +1,6 @@
 """Command center: pause/resume Hermes and create new cards from the browser."""
 import os
+import settings
 
 from sections import util
 from sections.util import esc, badge
@@ -9,12 +10,12 @@ TITLE = "Command center"
 ANCHOR = "command"
 POSITION = "top"     # shown above the tiles
 KEEP = True          # live refresh must not wipe a half-typed form
-WORKERS = ["local", "sysadmin", "coder", "researcher", "writer"]
-FALLBACKS = ["coder", "researcher", "writer", "sysadmin"]
+WORKERS = settings.WORKERS
+FALLBACKS = settings.FALLBACKS
 
 
 def _paused():
-    return os.path.exists(os.path.expanduser("~/.hermes/ESTOP"))
+    return os.path.exists(settings.ESTOP)
 
 
 def _options(values, selected):

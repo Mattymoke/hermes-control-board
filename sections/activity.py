@@ -2,11 +2,13 @@ import json
 import sqlite3
 import time
 
+import settings
+
 from sections.util import esc, fmt_time, badge, table
 
 TITLE = "Activity feed"
 ANCHOR = "activity"
-KANBAN_DB = "/home/matty/.hermes/kanban.db"
+KANBAN_DB = settings.KANBAN_DB
 
 
 def _kind_colour(kind):

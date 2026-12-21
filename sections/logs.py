@@ -1,13 +1,14 @@
 import collections
 import os
 import re
+import settings
 from datetime import datetime, timedelta
 
 from sections.util import esc, badge, table
 
 TITLE = "Warnings and errors"
 ANCHOR = "logs"
-LOG_FILES = ["~/.hermes/logs/errors.log", "~/.hermes/logs/gateway.log"]
+LOG_FILES = [os.path.join(settings.LOGS_DIR, "errors.log"), os.path.join(settings.LOGS_DIR, "gateway.log")]
 LINE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d),\d+ (WARNING|ERROR|CRITICAL) ([^:]+): (.*)$")
 
 
