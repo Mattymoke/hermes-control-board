@@ -33,8 +33,8 @@ elif ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 9))'; then echo "  
 else echo "  python3: $("$PY" --version 2>&1)"; fi
 HB="${HERMES_BIN:-$(command -v hermes || echo "$HOME/.local/bin/hermes")}"
 if [ -x "$HB" ]; then echo "  hermes:  $HB"; else echo "  hermes:  not found (the board still shows data, but its buttons need hermes)"; fi
-HH="${HERMES_HOME:-$HOME/.hermes}"
-if [ -f "$HH/kanban.db" ]; then echo "  data:    $HH"; else echo "  data:    $HH/kanban.db not found (set HERMES_HOME if Hermes lives elsewhere)"; fi
+HH="${BOARD_HERMES_HOME:-$HOME/.hermes}"
+if [ -f "$HH/kanban.db" ]; then echo "  data:    $HH"; else echo "  data:    $HH/kanban.db not found (set BOARD_HERMES_HOME if Hermes lives elsewhere)"; fi
 if command -v ollama >/dev/null; then echo "  ollama:  $(ollama --version 2>/dev/null | head -1)"; else echo "  ollama:  not installed (Ask local and Local models will show as down)"; fi
 if command -v nvidia-smi >/dev/null; then echo "  gpu:     $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)"; else echo "  gpu:     no NVIDIA GPU found (fine: GPU panels just say so)"; fi
 [ $missing = 1 ] && { echo "Fix the missing items above, then run this again."; exit 1; }
@@ -51,7 +51,7 @@ mkdir -p "$UNIT_DIR"
   echo
   echo "[Service]"
   echo "WorkingDirectory=$DIR"
-  [ -n "${HERMES_HOME:-}" ] && echo "Environment=HERMES_HOME=$HERMES_HOME"
+  [ -n "${BOARD_HERMES_HOME:-}" ] && echo "Environment=BOARD_HERMES_HOME=$BOARD_HERMES_HOME"
   [ -n "${HERMES_BIN:-}" ] && echo "Environment=HERMES_BIN=$HERMES_BIN"
   [ -n "${BOARD_WORK_ROOT:-}" ] && echo "Environment=BOARD_WORK_ROOT=$BOARD_WORK_ROOT"
   [ -n "${BOARD_OLLAMA_URL:-}" ] && echo "Environment=BOARD_OLLAMA_URL=$BOARD_OLLAMA_URL"

@@ -3,7 +3,8 @@
 Defaults work out of the box for a normal Hermes install. Override any of them with environment variables
 (handy for systemd) or a board.json file next to this one, e.g. {"WORK_ROOT": "/srv/agent-work"}.
 
-  HERMES_HOME       Hermes data folder                       default ~/.hermes
+  BOARD_HERMES_HOME Hermes data folder                       default ~/.hermes
+                    (not HERMES_HOME: Hermes points that at a profile folder inside workers)
   HERMES_BIN        the hermes command                       default: found on PATH, else ~/.local/bin/hermes
   BOARD_WORK_ROOT   where workers write their output         default ~/agent-work
   BOARD_OLLAMA_URL  Ollama address                           default from OLLAMA_HOST, else http://127.0.0.1:11434
@@ -151,7 +152,8 @@ def model_default(config_text):
     return ""
 
 
-HERMES_HOME = _get("HERMES_HOME", "HERMES_HOME", os.path.join(HOME, ".hermes"))
+# BOARD_HERMES_HOME, not HERMES_HOME: Hermes sets HERMES_HOME to a profile folder inside every worker.
+HERMES_HOME = _get("HERMES_HOME", "BOARD_HERMES_HOME", os.path.join(HOME, ".hermes"))
 HERMES_BIN = _get("HERMES_BIN", "HERMES_BIN", shutil.which("hermes") or os.path.join(HOME, ".local", "bin", "hermes"))
 WORK_ROOT = _get("WORK_ROOT", "BOARD_WORK_ROOT", os.path.join(HOME, "agent-work"))
 OLLAMA_URL = _FILE.get("OLLAMA_URL") if _FILE.get("OLLAMA_URL") and not os.environ.get("BOARD_OLLAMA_URL") else ollama_url(os.environ)

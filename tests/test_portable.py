@@ -72,7 +72,7 @@ def fake_machine():
         os.makedirs(bindir)
         os.symlink(sys.executable, os.path.join(bindir, "python3"))
         out = os.path.join(tmp, "page.html")
-        env = {"HOME": tmp, "PATH": bindir, "HERMES_HOME": home, "BOARD_WORK_ROOT": work,
+        env = {"HOME": tmp, "PATH": bindir, "BOARD_HERMES_HOME": home, "BOARD_WORK_ROOT": work,
                "BOARD_OLLAMA_URL": "http://127.0.0.1:9", "LANG": "C.UTF-8"}
         r = subprocess.run([sys.executable, os.path.join(ROOT, "build_dashboard.py"), "--out", out],
                            env=env, capture_output=True, text=True, timeout=120, cwd=tmp)
