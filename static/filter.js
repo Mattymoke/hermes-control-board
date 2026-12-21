@@ -19,6 +19,7 @@
   const count = document.createElement("span");
   count.className = "muted filter-count";
   bar.appendChild(count);
+  if (block.dataset.view) bar.dataset.view = block.dataset.view;   // shows and hides with the Cards view
   block.parentNode.insertBefore(bar, block);
 
   function apply() {

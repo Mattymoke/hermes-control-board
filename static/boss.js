@@ -52,13 +52,46 @@
     return div;
   }
 
+  // Empty chat: a quiet welcome and a few starting points (clicking one fills the box, it does not send).
+  const SUGGESTIONS = [
+    "Have local summarise today's gateway log",
+    "What's blocked on the board, and why?",
+    "Check disk, RAM and GPU health",
+  ];
+  function hero() {
+    const box = document.createElement("div");
+    box.className = "boss-hero";
+    const mark = document.querySelector(".brand .mark");
+    if (mark) box.appendChild(mark.cloneNode(true));
+    const h = document.createElement("div");
+    h.className = "hero-title";
+    h.textContent = "Hermes";
+    const sub = document.createElement("div");
+    sub.className = "hero-sub";
+    sub.textContent = "Tell the boss what you need. Local does the work.";
+    const chips = document.createElement("div");
+    chips.className = "hero-chips";
+    for (const s of SUGGESTIONS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = s;
+      b.addEventListener("click", () => {
+        const ta = document.querySelector("#boss-form textarea");
+        ta.value = s; ta.focus();
+      });
+      chips.appendChild(b);
+    }
+    box.append(h, sub, chips);
+    return box;
+  }
+
   function redraw() {
     const log = document.getElementById("boss-log");
     if (!log) return;
     log.replaceChildren();
-    if (!state.log.length) {
-      bubble({ who: "boss", text: "Hi Matty. Tell me what you need and I'll turn it into cards for the local worker." });
-    }
+    log.classList.toggle("empty-chat", !state.log.length);
+    if (!state.log.length) { log.appendChild(hero()); return; }
     state.log.forEach(bubble);
   }
 
@@ -76,10 +109,12 @@
     const btn = form.querySelector("button[type=submit]");
     btn.disabled = true;
     const mine = { who: "me", text };
-    state.log.push(mine); save(state); bubble(mine);
+    state.log.push(mine); save(state); redraw();
     box.value = "";
+    box.style.height = "";
     const t0 = Date.now();
     const wait = bubble({ who: "boss", text: "Thinking…" });
+    wait?.classList.add("thinking");
     const tick = setInterval(() => { if (wait) wait.firstChild.textContent = `Thinking… ${Math.round((Date.now() - t0) / 1000)}s`; }, 1000);
     try {
       const r = await post("/api/boss", { message: text, model: form.elements.model.value, session_id: state.session });
@@ -116,6 +151,12 @@
     if (!form) return;
     ev.preventDefault();
     send(form);
+  });
+  document.addEventListener("input", (ev) => {     // the box grows with what you type (up to the CSS max-height)
+    const ta = ev.target.closest?.("#boss-form textarea");
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = `${ta.scrollHeight}px`;
   });
   document.addEventListener("keydown", (ev) => {   // Enter sends, Shift+Enter makes a new line
     if (ev.key === "Enter" && !ev.shiftKey && ev.target.closest?.("#boss-form textarea")) {

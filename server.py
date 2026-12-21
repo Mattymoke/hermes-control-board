@@ -25,7 +25,7 @@ STATIC = os.path.join(HERE, "static")
 CSRF_TOKEN = secrets.token_urlsafe(32)
 MAX_BODY = 64 * 1024
 # Page scripts, in load order (app.js first: the others use window.board). Missing files are skipped.
-SCRIPTS = ["app.js", "actions.js", "cardlinks.js", "ask.js", "filter.js", "templates.js", "boss.js"]
+SCRIPTS = ["app.js", "actions.js", "cardlinks.js", "ask.js", "filter.js", "templates.js", "boss.js", "views.js"]
 TYPES = {".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".svg": "image/svg+xml", ".png": "image/png"}
 
@@ -37,7 +37,8 @@ def live_page():
     scripts = "".join(f'<script src="/static/{name}" defer></script>' for name in SCRIPTS
                       if os.path.isfile(os.path.join(STATIC, name)))
     head_extra = (f'<meta name="csrf" content="{CSRF_TOKEN}">'
-                  '<link rel="icon" href="/static/favicon.svg">' + scripts)
+                  '<link rel="icon" href="/static/favicon.svg">'
+                  '<script src="/static/theme.js"></script>' + scripts)   # theme first, not deferred: no dark flash
     return page.replace("</head>", head_extra + "</head>", 1)
 
 

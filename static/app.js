@@ -1,7 +1,7 @@
 // Hermes control board: live refresh + actions. Plain JS, no libraries.
 (() => {
   let token = document.querySelector('meta[name="csrf"]')?.content || "";   // changes when the board restarts
-  const LIVE = ".stats-row, .workers-section, section.extra";
+  const LIVE = ".side-nav, .stats-row, .workers-section, section.extra";
   const EVERY_MS = 10000;
 
   // POST JSON to the server with the CSRF token. Returns the parsed reply.
@@ -54,6 +54,7 @@
       token = doc.querySelector('meta[name="csrf"]')?.content || token;
       const ts = doc.querySelector(".timestamp");
       if (ts) document.querySelector(".timestamp").textContent = ts.textContent;
+      document.dispatchEvent(new Event("board:refreshed"));
     } catch (e) { /* ignore; next tick retries */ }
   }
 

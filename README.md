@@ -61,6 +61,8 @@ The cloud setup is saved and can come back any time with the team kit's switcher
 
 ## What is on the board
 
+The board is laid out as an app: a sidebar on the left (Boss, Overview, Command, Cards, then Team, Models, System, then Spend, Activity, Output) and one view at a time on the right. Boss chat is the home view. The sidebar shows how many cards are running (Overview) and stuck (Cards), and the address bar follows the view, so links, bookmarks and Back work. It has a light and a dark theme (the switch is at the bottom of the sidebar; it starts from your system setting) and on a phone the sidebar folds behind a menu button. The look takes its cue from Odysseus (github.com/odysseus-dev/odysseus): slate and near-black, a coral accent, monospace text. The one-off snapshot (build_dashboard.py without --serve) has no scripts, so it shows every view one under another.
+
 - Alerts: gateway, pause status, card states, spend warnings, machine health, and log alerts
 - Boss chat: talk to a cloud boss model (DeepSeek V4.1 Flash by default, via OpenRouter) that turns your requests into cards for the local worker, checks their results, and does quick jobs itself. It has the full Hermes toolsets (shell commands, files, code, web, browser, the board), up to 40 steps and 10 minutes per turn. Commands Hermes flags as dangerous are refused automatically, because board turns run with approvals.single_query_mode: deny and nobody is there to approve; it is also told to ask you in the chat before deleting, installing, changing system settings or spending money. It is a cheaper model that reads card text, logs and web pages, so treat it like a capable assistant, not a careful one. It runs one turn at a time, shows what it ran or changed and what each turn cost, and switches off once the month's spend reaches the budget (BOARD_BUDGET_USD, default $25). Models are set in settings.BOSS_MODELS or board.json.
 - Command center (with card templates): create a new card, comment, unblock, reassign, archive, pause or resume Hermes
@@ -105,7 +107,7 @@ Each card page shows its instructions, runs history, comments, events and contro
 
 ## Add a section
 
-Steps: create sections/<name>.py with TITLE, ANCHOR, render() (and KEEP = True if it has a form); use the helpers in sections/util.py; escape every value with esc(); add the name to SECTIONS in sections/__init__.py; add a test in tests/.
+Steps: create sections/<name>.py with TITLE, ANCHOR, render() (and KEEP = True if it has a form); use the helpers in sections/util.py; escape every value with esc(); add the name to SECTIONS in sections/__init__.py; put its ANCHOR in a view in layout.VIEWS (tests/test_layout.py fails if you forget); add a test in tests/.
 
 ## Tests
 
@@ -115,13 +117,14 @@ One line on what they cover and that action tests use a fake hermes, so they nev
 ## Files
 
 - build_dashboard.py: builds the HTML page using templates and sections.
+- layout.py: the app layout: which view each section is in, the sidebar, the icons.
 - server.py: HTTP server with CSRF protection and Host header validation.
 - actions.py: validates inputs and runs fixed hermes commands for each action.
 - ask.py: handles Ask local requests to prompt Ollama.
 - boss.py: the Boss chat backend (runs Hermes's boss profile with the full toolsets, budget gate, cost per turn).
 - cardview.py: loads card details from the database and renders controls.
 - sections/: dashboard sections (alerts, command, live, asklocal, system, models, roster, costs, trends, activity, logs, files).
-- static/: CSS styles and favicons for the interface.
+- static/: style.css (all colours are tokens at the top; :root.light is the light theme), views.js (one view at a time, menu, theme switch), theme.js, and the other scripts.
 - tests/: unit tests that mock hermes calls so they never affect the real board.
 - tools/: utilities for scraping agent outputs and building reports.
 - settings.py: everything machine-specific (paths, workers, Ollama address, GPU), found automatically.

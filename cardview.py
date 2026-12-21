@@ -132,9 +132,9 @@ def render_page(task_id, csrf):
 <title>{esc(t["id"])} · {esc(t["title"])}</title>
 <meta name="csrf" content="{esc(csrf)}">
 <link rel="stylesheet" href="/static/style.css"><link rel="icon" href="/static/favicon.svg">
-<script src="/static/app.js" defer></script><script src="/static/actions.js" defer></script>
+<script src="/static/theme.js"></script><script src="/static/app.js" defer></script><script src="/static/actions.js" defer></script>
 </head><body class="card-page">
-<nav class="topnav"><a href="/">← Control board</a></nav>
+<nav class="topnav"><a href="/#all-cards">← Cards</a></nav>
 <h1>{esc(t["title"])}</h1><p class="timestamp">{esc(t["id"])}</p>
 {_controls(t)}
 <div class="kv">{facts_html}</div>

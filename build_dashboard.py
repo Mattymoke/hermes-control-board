@@ -5,6 +5,7 @@ import html
 import os
 
 import settings
+import layout
 import sqlite3
 import time
 from datetime import datetime
@@ -175,28 +176,22 @@ def build_html(data, active=None, past=None, extra=None):
 </head>
 <body>''')
 
-    html_parts.append('    <div class="header">')
-    html_parts.append(f'        <h1>Hermes Control Board</h1>')
-    html_parts.append(f'        <div class="timestamp">Generated: {data["now"]}</div>')
-    html_parts.append('    </div>')
-
-    html_parts.append('<!--NAV-->')
+    html_parts.append('<div class="app"><!--NAV--><main class="main" id="main">' + layout.topbar())
     html_parts.append('<!--TOP-->')
 
-    html_parts.append(f'''    <div class="stats-row" id="nav-placeholder">
+    html_parts.append(f'''    <div class="stats-row" data-view="overview">
         <div class="stat-tile">
             <div class="value">{len(data["cards"])}</div>
-            <div class="label">Total Cards</div>
+            <div class="label">all cards</div>
         </div>''')
 
     for status, count in sorted(status_counts.items()):
-        color = STATUS_COLORS.get(status, "var(--muted)")
-        html_parts.append(f'\n        <div class="stat-tile">\n            <div class="value">{count}</div>\n            <div class="label" style="color: {color};">{html.escape(status)}</div>\n        </div>')
+        html_parts.append(f'\n        <div class="stat-tile">\n            <div class="value">{count}</div>\n            <div class="label"><span class="dot dot-{html.escape(status)}"></span>{html.escape(status)}</div>\n        </div>')
 
     html_parts.append('''    </div>
 
-    <div class="workers-section">
-        <h2 id="now">Working on now</h2>''')
+    <div class="workers-section" id="now" data-view="overview">
+        <h2>Working on now</h2>''')
 
     now_time = time.time()
 
@@ -239,10 +234,9 @@ def build_html(data, active=None, past=None, extra=None):
             html_parts.append('''        <div class="active-card">''')
             html_parts.append(f'            <div class="worker">{worker}</div>')
             html_parts.append(f'            <div>{title}</div>')
-            html_parts.append(f'            <div style="color: var(--muted); font-size: 0.875rem;">Task #{task_id}</div>')
+            html_parts.append(f'            <div class="muted small-text">{task_id}</div>')
             html_parts.append(f'            <div class="status-label status-{status}">{status}</div>')
-            html_parts.append(f'            <div style="margin-top: 0.5rem; color: var(--muted);">Running for {running_for}</div>')
-            html_parts.append(f'            <div style="color: var(--muted);">Last heartbeat {time_since_heartbeat}</div>')
+            html_parts.append(f'            <div class="muted small-text">Running for {running_for} · last heartbeat {time_since_heartbeat}</div>')
             html_parts.append('        </div>')
 
     html_parts.append('''    </div>
@@ -256,8 +250,8 @@ def build_html(data, active=None, past=None, extra=None):
     html_parts.append(rest_html)
 
     html_parts.append('''
-    <div class="workers-section">
-        <h2 id="all-cards">All Cards (Newest First)</h2>
+    <div class="workers-section" id="all-cards" data-view="cards">
+        <h2>All cards (newest first)</h2>
         <table class="card-table">''')
 
     html_parts.append('''            <thead>
@@ -297,12 +291,12 @@ def build_html(data, active=None, past=None, extra=None):
             error_text = html.escape(last_failure_error).replace("\n", " ").strip()[:200]
             if len(error_text) > 200:
                 error_text += "…"
-            failure_display = f'<div style="max-width: 200px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #f7768e;">{error_text}</div>'
+            failure_display = f'<div class="err-cell">{error_text}</div>'
 
         status_class = "status-" + status
         html_parts.append('                <tr>')
         html_parts.append(f'                    <td>{card_id}</td>')
-        html_parts.append(f'                    <td style="font-weight: 500;">{title}</td>')
+        html_parts.append(f'                    <td class="strong">{title}</td>')
         html_parts.append(f'                    <td>{assignee}</td>')
         html_parts.append(f'                    <td><span class="status-label {status_class}">{status}</span></td>')
         html_parts.append(f'                    <td>{formatted_created}</td>')
@@ -313,8 +307,8 @@ def build_html(data, active=None, past=None, extra=None):
         </table>
     </div>
 
-    <div class="workers-section">
-        <h2 id="past-cards">Past cards (last 25 runs)</h2>
+    <div class="workers-section" id="past-cards" data-view="cards">
+        <h2>Past cards (last 25 runs)</h2>
         <table>''')
 
     html_parts.append('''            <thead>
@@ -376,29 +370,27 @@ def build_html(data, active=None, past=None, extra=None):
         html_parts.append('                <tr>')
         html_parts.append(f'                    <td>{finished}</td>')
         html_parts.append(f'                    <td>{worker}</td>')
-        html_parts.append(f'                    <td style="font-weight: 500;">{title}<br><small>{task_id}</small></td>')
+        html_parts.append(f'                    <td class="strong">{title}<br><small>{task_id}</small></td>')
         html_parts.append(f'                    <td><span class="status-label {status_class}">{outcome}</span></td>')
         html_parts.append(f'                    <td>{took}</td>')
-        html_parts.append(f'                    <td style="color: var(--muted);">{what_it_did}</td>')
+        html_parts.append(f'                    <td class="muted">{what_it_did}</td>')
         html_parts.append('                </tr>')
 
     html_parts.append('''            </tbody>
         </table>
     </div>
 
-    <div class="footer">
-        <p>Hermes Control Board · live on 127.0.0.1 · built by the local worker</p>
-    </div>
+    <div class="footer">Hermes Control Board · built by the local worker and the Boss</div>
+</main></div>
 </body>
 </html>
 ''')
 
     page = ''.join(html_parts)
-    nav_items = list(extra[1]) if extra else []
-    cut = nav_items.index((None, None)) if (None, None) in nav_items else 0
-    links = nav_items[:cut] + [("now", "Now")] + nav_items[cut + 1:]
-    links += [("all-cards", "All cards"), ("past-cards", "Past cards")]
-    nav_html = '<nav class="topnav">' + ''.join(f'<a href="#{html.escape(a)}">{html.escape(t)}</a>' for a, t in links) + '</nav>'
+    running = status_counts.get("running", 0)
+    stuck = sum(status_counts.get(k, 0) for k in ("blocked", "timed_out", "crashed"))
+    badges = {"overview": (running, "info"), "cards": (stuck, "warn")}
+    nav_html = layout.sidebar(badges, mode=f"local · {settings.LOCAL_MODEL}", stamp=f"Updated {data['now'][11:16]}")
     return page.replace('<!--NAV-->', nav_html, 1).replace('<!--TOP-->', top_html, 1)
 
 
@@ -420,7 +412,8 @@ def render_extra_sections():
             else:
                 body = f'<div class="section-error">This section failed: {_html.escape(repr(exc))}</div>'
         cls = "extra keep" if getattr(mod, "KEEP", False) else "extra"
-        block = f'<section class="{cls}" id="{_html.escape(anchor)}"><h2>{_html.escape(title)}</h2>{body}</section>'
+        block = (f'<section class="{cls}" id="{_html.escape(anchor)}"{layout.view_attr(anchor)}>'
+                 f'<h2>{_html.escape(title)}</h2>{body}</section>')
         if getattr(mod, "POSITION", "") == "top":
             top.append(block)
             top_nav.append((anchor, title))
