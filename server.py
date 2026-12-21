@@ -13,6 +13,7 @@ import importlib
 import json
 import os
 import secrets
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import build_dashboard
@@ -86,6 +87,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._card(path[len("/card/"):])
             if path == "/api/state":
                 return self._json(200, self._state())
+            if path == "/api/cards":          # read-only status of the cards the Boss chat is watching
+                query = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+                try:
+                    cardstatus = importlib.import_module("cardstatus")
+                except ImportError:
+                    return self._json(501, {"ok": False, "error": "cardstatus.py is not built yet"})
+                return self._json(200, cardstatus.run((query.get("ids") or [""])[0]))
         except Exception as exc:
             return self._send(500, "<h1>Error</h1><pre>" + html.escape(repr(exc)) + "</pre>")
         return self._send(404, "Not found", "text/plain")

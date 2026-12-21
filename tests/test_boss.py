@@ -60,6 +60,13 @@ def main():
              {"type": "tool_use", "tool_call_id": "c2", "name": "kanban_create", "input": {"title": "B"}},
              {"type": "result", "session_id": "s", "text": "ok"})
     check("parse: same call id reported twice counts once", [t[1].get("title") for t in boss.parse_events(dup)["tools"]] == ["A", "B"])
+    made = jl({"type": "tool_result", "name": "kanban_create", "output": '{"ok": true, "task_id": "t_aaa11111", "status": "ready"}'},
+              {"type": "tool_result", "name": "kanban_create", "output": '{"ok": true, "task_id": "t_aaa11111"}'},
+              {"type": "tool_result", "name": "kanban_create", "output": '{"ok": false, "error": "x"}'},
+              {"type": "tool_result", "name": "kanban_list", "output": '{"ok": true, "task_id": "t_bbb22222"}'},
+              {"type": "result", "session_id": "s", "text": "ok"})
+    check("parse: created card ids from kanban_create results, once each", boss.parse_events(made)["created"] == ["t_aaa11111"])
+    check("parse: created is a list even with no result", boss.parse_events("")["created"] == [])
     check("parse: never raises on odd events", isinstance(boss.parse_events(jl({"type": "tool_use"}, {"type": "result", "tokens": 5})), dict))
 
     al = boss.action_line

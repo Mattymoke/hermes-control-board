@@ -87,7 +87,7 @@ def parse_events(text):
       "tokens":     {"input": int, "output": int} from _maybe_dict(result["tokens"]); missing -> 0
       "error":      the result event's "error" if non-empty, else ""
     With no result event: session_id "", tokens zeros, error "no result from Hermes". Never raise."""
-    pieces, tools, res, seen = [], [], None, set()
+    pieces, tools, res, seen, created = [], [], None, set(), []
     for line in (text or "").splitlines():
         try:
             e = json.loads(line)
@@ -104,10 +104,15 @@ def parse_events(text):
                 continue
             seen.add(call_id)
             tools.append((e.get("name") or "", _maybe_dict(e.get("input"))))
+        elif kind == "tool_result" and e.get("name") == "kanban_create":
+            out = _maybe_dict(e.get("output"))          # {"ok": true, "task_id": "t_..."}
+            tid = out.get("task_id")
+            if out.get("ok") and isinstance(tid, str) and tid not in created:
+                created.append(tid)
         elif kind == "result":
             res = e
     if res is None:
-        return {"reply": "".join(pieces).strip(), "session_id": "", "tools": tools,
+        return {"reply": "".join(pieces).strip(), "session_id": "", "tools": tools, "created": created,
                 "tokens": {"input": 0, "output": 0}, "error": "no result from Hermes"}
     tok = _maybe_dict(res.get("tokens"))
 
@@ -118,7 +123,8 @@ def parse_events(text):
             return 0
 
     return {"reply": (res.get("text") or "".join(pieces)).strip(), "session_id": res.get("session_id") or "",
-            "tools": tools, "tokens": {"input": num("input"), "output": num("output")}, "error": res.get("error") or ""}
+            "tools": tools, "created": created, "tokens": {"input": num("input"), "output": num("output")},
+            "error": res.get("error") or ""}
 
 
 def action_line(name, args):
@@ -267,6 +273,7 @@ def _run(data):
         "reply": out["reply"],
         "session_id": sid,
         "actions": [action_line(n, a) for n, a in out["tools"]],
+        "created": out.get("created", []),       # ids of cards the boss made: the chat watches them
         "model": model,
         "seconds": round(time.time() - t0, 1),
         "tokens": out["tokens"],

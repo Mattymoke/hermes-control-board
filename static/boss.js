@@ -4,9 +4,13 @@
   const { post, toast } = window.board;
   const KEY = "boss-chat-v1";
   const MAX_SAVED = 60;
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { session: "", log: [] }; } catch { return { session: "", log: [] }; } };
+  const fresh = () => ({ session: "", log: [], watch: [] });
+  const load = () => {
+    try { return { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { return fresh(); }
+  };
   const save = (s) => { s.log = s.log.slice(-MAX_SAVED); localStorage.setItem(KEY, JSON.stringify(s)); };
   let state = load();
+  const WATCH_MS = 10000;     // how often to check the cards the boss created (free: reads the board, no model)
 
   function bubble(entry) {
     const log = document.getElementById("boss-log");
@@ -17,6 +21,16 @@
     text.className = "boss-text";
     text.textContent = entry.text;          // plain text only: model output is never treated as HTML
     div.appendChild(text);
+    if (entry.who === "note") {             // card notice: kind sets the colour, the card id links to its page
+      div.classList.add(`note-${entry.kind || "done"}`);
+      if (entry.card) {
+        const a = document.createElement("a");
+        a.href = `/card/${encodeURIComponent(entry.card)}`;
+        a.className = "card-link";
+        a.textContent = "open card";
+        div.appendChild(a);
+      }
+    }
     if (entry.actions && entry.actions.length) {
       const ul = document.createElement("ul");
       ul.className = "boss-actions";
@@ -76,7 +90,10 @@
         redraw();
         const entry = { who: "boss", text: r.reply, actions: r.actions,
                         meta: `${r.model} · ${r.seconds}s · $${Number(r.cost).toFixed(4)} · ${r.at}` };
-        state.log.push(entry); save(state); bubble(entry);
+        state.log.push(entry);
+        for (const id of r.created || []) if (!state.watch.includes(id)) state.watch.push(id);
+        save(state); bubble(entry);
+        if (r.created?.length) setTimeout(checkCards, 3000);
         if (r.actions?.some((a) => a.startsWith("created") || a.startsWith("commented") || a.includes("blocked"))) {
           window.board.refresh?.();      // show new cards straight away
         }
@@ -109,7 +126,33 @@
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest?.("#boss-new")) return;
     if (state.log.length && !confirm("Start a new chat? The boss forgets this conversation.")) return;
-    state = { session: "", log: [] }; save(state); redraw();
+    state = fresh(); save(state); redraw();
   });
+
+  // Watch the cards the boss created and post a notice in the chat when each one finishes, blocks or fails.
+  let checking = false;
+  async function checkCards() {
+    if (checking || !state.watch.length || !document.getElementById("boss-log")) return;
+    checking = true;
+    try {
+      const r = await fetch(`/api/cards?ids=${encodeURIComponent(state.watch.join(","))}`, { cache: "no-store" });
+      if (!r.ok) return;
+      const body = await r.json();
+      const known = new Set();
+      for (const c of body.cards || []) {
+        known.add(c.id);
+        if (!c.final) continue;
+        state.watch = state.watch.filter((id) => id !== c.id);
+        const note = { who: "note", kind: c.kind, card: c.id, text: c.text };
+        state.log.push(note); bubble(note);
+        if (c.kind !== "done") toast(c.text.slice(0, 120), "error");
+      }
+      state.watch = state.watch.filter((id) => known.has(id));   // forget ids the board no longer has
+      save(state);
+    } catch { /* board restarting: try again next time */ }
+    finally { checking = false; }
+  }
+  setInterval(checkCards, WATCH_MS);
   redraw();
+  checkCards();
 })();
