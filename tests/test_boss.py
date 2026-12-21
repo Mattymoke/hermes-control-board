@@ -55,6 +55,11 @@ def main():
     check("parse: junk lines skipped, error kept", p3["error"] == "Gateway down")
     p4 = boss.parse_events("")
     check("parse: no result -> error", p4["error"] == "no result from Hermes" and p4["session_id"] == "" and p4["tokens"] == {"input": 0, "output": 0})
+    dup = jl({"type": "tool_use", "tool_call_id": "c1", "name": "kanban_create", "input": {"title": "A"}},
+             {"type": "tool_use", "tool_call_id": "c1", "name": "kanban_create", "input": {"title": "A"}},
+             {"type": "tool_use", "tool_call_id": "c2", "name": "kanban_create", "input": {"title": "B"}},
+             {"type": "result", "session_id": "s", "text": "ok"})
+    check("parse: same call id reported twice counts once", [t[1].get("title") for t in boss.parse_events(dup)["tools"]] == ["A", "B"])
     check("parse: never raises on odd events", isinstance(boss.parse_events(jl({"type": "tool_use"}, {"type": "result", "tokens": 5})), dict))
 
     al = boss.action_line

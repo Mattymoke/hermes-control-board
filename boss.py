@@ -80,7 +80,7 @@ def parse_events(text):
       "tokens":     {"input": int, "output": int} from _maybe_dict(result["tokens"]); missing -> 0
       "error":      the result event's "error" if non-empty, else ""
     With no result event: session_id "", tokens zeros, error "no result from Hermes". Never raise."""
-    pieces, tools, res = [], [], None
+    pieces, tools, res, seen = [], [], None, set()
     for line in (text or "").splitlines():
         try:
             e = json.loads(line)
@@ -92,6 +92,10 @@ def parse_events(text):
         if kind == "text":
             pieces.append(str(e.get("text") or ""))
         elif kind == "tool_use":
+            call_id = e.get("tool_call_id")
+            if call_id and call_id in seen:      # Hermes can report the same call twice
+                continue
+            seen.add(call_id)
             tools.append((e.get("name") or "", _maybe_dict(e.get("input"))))
         elif kind == "result":
             res = e
