@@ -12,7 +12,6 @@ import tempfile
 import urllib.request
 
 HERMES = os.path.expanduser("~/.local/bin/hermes")
-TMPDIR = "/home/matty/.hermes/profiles/local/cache/scratch"
 WORKERS = ["local", "sysadmin", "coder", "researcher", "writer"]
 TASK_ID = re.compile(r"^t_[0-9a-f]{6,16}$")
 
@@ -77,21 +76,17 @@ def create_card(data):
     On success parse the JSON output and return {"ok": True, "message": f"Created {id}", "task_id": id}."""
     title = _text(data, "title", 3, 120, one_line=True)
     assignee = _worker(data, "assignee")
-    fallback = data.get("fallback", "")
+    fallback = ""
+    if "fallback" in data:
+        fallback = _text(data, "fallback", 1, 64)
+        if fallback not in WORKERS or fallback == "local":
+            raise Invalid("fallback must be empty or a worker other than local")
     
-    # Fallback must be empty or a worker other than local
-    if fallback and fallback == "local":
-        raise Invalid("fallback cannot be 'local'")
-    
-    body = data.get("body", "")
-    # Body must be 1-20000 characters after stripping
-    if not isinstance(body, str) or len(body.strip()) == 0:
-        raise Invalid("body must be 1-20000 characters")
-    body = body.strip()
+    body = _text(data, "body", 1, 20000)
     if fallback:
         body += f"\n\nFallback worker if this is too much for local: {fallback}"
     
-    fd, tmpfile = tempfile.mkstemp(suffix=".md", dir=TMPDIR)
+    fd, tmpfile = tempfile.mkstemp(suffix=".md")
     try:
         with os.fdopen(fd, "w") as f:
             f.write(body)
@@ -158,12 +153,15 @@ def archive(data):
 def pause(data):
     """Fields: reason (optional, 0-200, one line; default "paused from control board").
     Command: hermes pause --reason <reason>.  Success message: "Hermes paused: no new work will start"."""
-    reason = data.get("reason", "")
-    
-    if not reason:
-        reason = "paused from control board"
-    else:
-        reason_validated = _text(data, "reason", 0, 200, one_line=True)
+    # _text strips and validates; empty/missing uses default, multi-line propagates Invalid
+    reason = data.get("reason")
+    try:
+        reason = _text(data, "reason", 0, 200, one_line=True)
+    except Invalid:
+        if reason is None or reason == "":
+            reason = "paused from control board"
+        else:
+            raise
     
     cmd = ["pause"]
     if reason != "":
