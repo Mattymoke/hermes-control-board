@@ -36,10 +36,10 @@ def main():
     a = boss.build_args("/usr/bin/hermes", "deepseek/deepseek-v4.1-flash", "")
     check("args: exact list, new chat", a == ["/usr/bin/hermes", "chat", "--query-file", "-", "--format", "stream-json",
                                                "-m", "deepseek/deepseek-v4.1-flash", "--provider", "openrouter",
-                                               "-t", "kanban", "--max-turns", str(boss.MAX_TURNS)])
+                                               "-t", boss.TOOLSETS, "--max-turns", str(boss.MAX_TURNS)])
     a2 = boss.build_args("h", "m", "sess-123456789")
     check("args: resume added at the end", a2[-2:] == ["--resume", "sess-123456789"] and len(a2) == len(a) + 2)
-    check("args: only kanban tools", a[a.index("-t") + 1] == "kanban")
+    check("args: full toolsets incl. terminal and kanban", {"kanban", "terminal", "file", "web"} <= set(a[a.index("-t") + 1].split(",")))
 
     p = boss.parse_events(SAMPLE)
     check("parse: reply joined from text pieces when result text empty", p["reply"] == "Created t_abc12345.")
@@ -72,6 +72,12 @@ def main():
     check("action: block/unblock", al("kanban_block", {"task_id": "t_2"}) == "blocked t_2" and al("kanban_unblock", {"task_id": "t_2"}) == "unblocked t_2")
     check("action: link", al("kanban_link", {}) == "linked cards")
     check("action: other", al("kanban_attach_url", {}) == "attach url")
+    check("action: command", al("terminal", {"command": "uptime\n -p"}) == "ran: uptime -p")
+    check("action: long command cut", len(al("terminal", {"command": "x" * 500})) == len("ran: ") + 140 and al("terminal", {"command": "x" * 500}).endswith("…"))
+    check("action: file read/write/edit", al("read_file", {"path": "/a"}) == "read /a" and al("write_file", {"path": "/b"}) == "wrote /b" and al("patch", {"path": "/c"}) == "edited /c")
+    check("action: search and code", al("search_files", {"pattern": "TODO"}) == "searched files for TODO" and al("execute_code", {"code": "print(1)"}) == "ran code: print(1)")
+    check("action: web", al("web_search", {"query": "ollama"}) == "searched the web: ollama" and al("web_extract", {"urls": ["https://a", "https://b"]}) == "read web page https://a, https://b")
+    check("action: browser", al("browser_cdp", {"url": "https://x"}) == "used the browser: https://x" and al("browser_exec", {}) == "used the browser")
     check("action: missing keys ok", al("kanban_comment", {}) == "commented on ")
 
     # run() with Hermes mocked

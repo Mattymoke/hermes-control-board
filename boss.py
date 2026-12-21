@@ -1,7 +1,7 @@
 """Boss chat (POST /api/boss): Matty talks to a cloud boss model on OpenRouter, which plans the work and hands it
 to the local worker as kanban cards. It runs through Hermes's own boss profile (`hermes chat`), so it uses the boss's
-personality and Hermes's kanban tools. Its only tools are the kanban ones: it cannot run commands, read files or
-browse, and the kanban toolset has no delete. Every turn is logged under the boss in Spend."""
+personality and Hermes's tools. It has the same reach as Claude Code (shell, files, web, browser, the board);
+Hermes auto-denies commands its safety check marks dangerous. Every turn is logged under the boss in Spend."""
 import ast
 import json
 import os
@@ -15,8 +15,11 @@ from datetime import datetime
 import settings
 
 MAX_MESSAGE = 4000
-MAX_TURNS = 12          # tool steps per chat turn
-TIMEOUT = 240           # seconds per chat turn
+MAX_TURNS = 40          # tool steps per chat turn
+# Same reach as Claude Code: shell, files, code, web and browser, plus the board. Hermes runs this headless, so any
+# command its safety check calls dangerous is auto-denied (the same safety net Claude Code has).
+TOOLSETS = "kanban,terminal,file,code_execution,web,browser,todo,memory,session_search,skills"
+TIMEOUT = 600           # seconds per chat turn (40 real steps can take a while)
 SESSION_RE = re.compile(r"^[A-Za-z0-9_-]{8,128}$")
 _BUSY = threading.Lock()   # one boss turn at a time (a double click must not start two paid turns)
 
@@ -25,8 +28,9 @@ You are the Boss. Hand work to the local worker first by creating kanban cards (
 Every card body must stand alone: a one-line Goal, Inputs with full paths (never "~"), numbered Steps,
 a Definition of done, and an output path under {work_root}/boss-jobs/ (never inside {work_root}/team-dashboard).
 Tell local, in every card, to put the key result (the answer, or a short summary of it) in its kanban_complete summary.
-You cannot read files. To report a result, use kanban_show on the finished card and read its summary; never create
-a card only to read something back to you. Keep each card small (one file or one function);
+You can run commands, read and edit files and search the web yourself: use that to check local's work, and do quick
+jobs directly when a card would be overkill. Ask Matty before anything that deletes data, installs or removes software,
+changes system settings, or spends money. Keep each card small (one file or one function);
 split bigger jobs into several cards chained with parents. End each body with
 "Fallback worker if this is too much for local: <worker>".
 Never create cards that delete, purge or reinstall anything unless Matty says yes in this chat.
@@ -45,10 +49,10 @@ class Invalid(Exception):
 def build_args(hermes_bin, model, session_id):
     """The argument list for one boss turn. Exactly, in this order:
         [hermes_bin, "chat", "--query-file", "-", "--format", "stream-json",
-         "-m", model, "--provider", "openrouter", "-t", "kanban", "--max-turns", str(MAX_TURNS)]
+         "-m", model, "--provider", "openrouter", "-t", TOOLSETS, "--max-turns", str(MAX_TURNS)]
     and, only when session_id is a non-empty string, add "--resume", session_id at the end."""
     parts = [hermes_bin, "chat", "--query-file", "-", "--format", "stream-json",
-              "-m", model, "--provider", "openrouter", "-t", "kanban", "--max-turns", str(MAX_TURNS)]
+              "-m", model, "--provider", "openrouter", "-t", TOOLSETS, "--max-turns", str(MAX_TURNS)]
     if session_id and isinstance(session_id, str):
         parts.extend(["--resume", session_id])
     return parts
@@ -153,6 +157,31 @@ def action_line(name, args):
         return "unblocked {}".format(task_id)
     if name == "kanban_link":
         return "linked cards"
+    # Boss's other tools (it has the full Hermes toolsets): say what was run or touched, on one short line.
+    def short(value, limit=140):
+        text = " ".join(str(value or "").split())
+        return text if len(text) <= limit else text[:limit - 1] + "…"
+
+    if name == "terminal":
+        return "ran: " + short(args.get("command", ""))
+    if name == "read_file":
+        return "read " + short(args.get("path", ""))
+    if name == "write_file":
+        return "wrote " + short(args.get("path", ""))
+    if name == "patch":
+        return "edited " + short(args.get("path", ""))
+    if name == "search_files":
+        return "searched files for " + short(args.get("pattern", ""))
+    if name == "execute_code":
+        return "ran code: " + short(args.get("code", ""), 100)
+    if name == "web_search":
+        return "searched the web: " + short(args.get("query", ""))
+    if name == "web_extract":
+        urls = args.get("urls") or []
+        return "read web page " + short(", ".join(urls) if isinstance(urls, list) else urls)
+    if name.startswith("browser_"):
+        target = args.get("url") or args.get("command") or ""
+        return "used the browser" + (": " + short(target) if target else "")
     # anything else: remove "kanban_" prefix and replace "_" with spaces
     base_name = name[7:] if name.startswith("kanban_") else name
     return base_name.replace("_", " ")

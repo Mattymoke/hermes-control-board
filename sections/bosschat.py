@@ -37,7 +37,7 @@ def render():
             <button class="btn primary" type="submit">Send</button>
             <button class="btn" type="button" id="boss-new">New chat</button>
           </div>
-          <span class="boss-meta muted">Paid · OpenRouter · {_spend_text()} · the boss only manages cards; local does the work</span>
+          <span class="boss-meta muted">Paid · OpenRouter · {_spend_text()} · the boss can run commands and edit files; local does the bulk of the work</span>
         </form>
     """
     if not getattr(util, "CONTEXT", {}).get("live"):
@@ -61,5 +61,5 @@ def render():
     <button class="btn primary" type="submit">Send</button>
     <button class="btn" type="button" id="boss-new">New chat</button>
   </div>
-  <span class="boss-meta muted">Paid · OpenRouter · {esc(_spend_text())} · the boss only manages cards; local does the work</span>
+  <span class="boss-meta muted">Paid · OpenRouter · {esc(_spend_text())} · the boss can run commands and edit files; local does the bulk of the work</span>
 </form>"""
