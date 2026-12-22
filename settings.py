@@ -223,6 +223,26 @@ BOSS_MODELS = _FILE.get("BOSS_MODELS") or [
     "anthropic/claude-haiku-5.5",
     "anthropic/claude-sonnet-5.5",
 ]
+# OpenRouter models offered in each cloud worker's menu on the Team view (any other OpenRouter model can be typed in
+# with "Other…"). Cheapest first, roughly. Override with board.json {"CLOUD_MODELS": [...]}.
+CLOUD_MODELS = _FILE.get("CLOUD_MODELS") or [
+    "qwen/qwen4-35b-a3b",
+    "mistralai/mistral-5-flash",
+    "z-ai/glm-5.3",
+    "anthropic/claude-haiku-5.5",
+    "deepseek/deepseek-v4.1-flash",
+    "minimax/minimax-m3",
+    "deepseek/deepseek-v4-pro-0813",
+    "moonshotai/kimi-k2.6",
+    "x-ai/grok-4.3",
+    "z-ai/glm-5.4",
+    "qwen/qwen4-max",
+    "google/gemini-4-hydrogen",
+    "anthropic/claude-sonnet-5.5",
+    "anthropic/claude-sonnet-5.6",
+    "openai/gpt-6.2-sol",
+    "anthropic/claude-opus-5.6",
+]
 # Monthly team budget in US dollars: the Boss chat refuses new turns once this month's spend reaches it.
 BUDGET_USD = float(_get("BUDGET_USD", "BOARD_BUDGET_USD", 25.0))
 

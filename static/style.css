@@ -416,3 +416,9 @@ section.extra > .grid + .scroll, section.extra > .grid + table { margin-top: 12p
 @media (max-width: 860px) {
   html.side-open body::after { content: ""; position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, 0.45); }
 }
+/* Team view: model menu per worker */
+.model-select { width: 100%; min-width: 270px; max-width: 400px; padding: 4px 8px; font-size: 12px; border-radius: 6px; }
+.model-note { display: block; margin-top: 4px; font-size: 11px; color: var(--dim); }
+.model-select:disabled { opacity: 0.6; cursor: wait; }
+#roster td:nth-child(2) { max-width: 200px; color: var(--dim); }
+#roster td:nth-child(3) { min-width: 290px; }

@@ -25,7 +25,7 @@ STATIC = os.path.join(HERE, "static")
 CSRF_TOKEN = secrets.token_urlsafe(32)
 MAX_BODY = 64 * 1024
 # Page scripts, in load order (app.js first: the others use window.board). Missing files are skipped.
-SCRIPTS = ["app.js", "actions.js", "cardlinks.js", "ask.js", "filter.js", "templates.js", "boss.js", "views.js"]
+SCRIPTS = ["app.js", "actions.js", "cardlinks.js", "ask.js", "filter.js", "templates.js", "boss.js", "views.js", "models.js"]
 TYPES = {".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".svg": "image/svg+xml", ".png": "image/png"}
 

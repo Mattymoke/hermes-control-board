@@ -203,10 +203,23 @@ def unload_model(data):
     return {"ok": True, "message": f"Unloaded {model}"}
 
 
+def set_model(data):
+    """Fields: worker (a Hermes profile, boss included), model. Switches that worker's model (see modelswitch.py)."""
+    import modelswitch
+    worker = data.get("worker")
+    if worker not in settings.PROFILES:
+        raise Invalid("worker must be one of " + ", ".join(settings.PROFILES))
+    model = _text(data, "model", 1, 160, one_line=True)
+    try:
+        return {"ok": True, "message": modelswitch.switch(worker, model)}
+    except modelswitch.Refused as exc:
+        return {"ok": False, "message": str(exc)}
+
+
 ACTIONS = {
     "noop": noop, "create_card": create_card, "comment": comment, "unblock": unblock,
     "reassign": reassign, "archive": archive, "pause": pause, "resume": resume,
-    "unload_model": unload_model,
+    "unload_model": unload_model, "set_model": set_model,
 }
 
 

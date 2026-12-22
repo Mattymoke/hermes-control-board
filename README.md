@@ -71,7 +71,7 @@ The board is laid out as an app: a sidebar on the left (Boss, Overview, Command,
 - Ask local: use the local model to answer questions about your system or files
 - System health: uptime, memory usage, CPU load, disk space
 - Local models: list of models installed and loaded in Ollama with unload button
-- Team roster: cards on each worker plus who is running what command
+- Team roster: cards on each worker plus who is running what command, and a model menu per worker. The local worker can switch to any installed Ollama model that can call tools; the OpenRouter workers get a short list with prices (settings.CLOUD_MODELS) plus "Other…" for any OpenRouter model id, checked against OpenRouter's public list. Switching uses `hermes config set` (Hermes keeps a backup in the profile's backups/config folder); a running card keeps its model and the next card uses the new one, no restart needed. When local switches, its background helpers (compression, titles and so on) move with it so only one model sits on the GPU. Models whose name says abliterated/uncensored are marked "no refusals" and ask before switching.
 - Spend and tokens: total spend estimate and token counts by model
 - Trends (14 days): recent activity grouped by day
 - Activity feed: recent events from the kanban system
@@ -118,6 +118,7 @@ One line on what they cover and that action tests use a fake hermes, so they nev
 
 - build_dashboard.py: builds the HTML page using templates and sections.
 - layout.py: the app layout: which view each section is in, the sidebar, the icons.
+- modelswitch.py: switches a worker's model (checks Ollama or OpenRouter first, then runs hermes config set).
 - server.py: HTTP server with CSRF protection and Host header validation.
 - actions.py: validates inputs and runs fixed hermes commands for each action.
 - ask.py: handles Ask local requests to prompt Ollama.

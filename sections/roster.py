@@ -4,6 +4,7 @@ import sqlite3
 
 import settings
 
+from sections import util
 from sections.util import esc, fmt_time, fmt_duration, badge, table
 
 TITLE = "Team roster"
@@ -32,6 +33,54 @@ def _model_info(name):
     model, base_url = first("default"), first("base_url")
     where = "Local GPU (free)" if ("127.0.0.1" in base_url or "localhost" in base_url) else "OpenRouter"
     return model or "—", where
+
+
+UNCENSORED = ("abliterated", "uncensored", "heretic")
+
+
+def _gb(n):
+    return f"{n / 1e9:.1f} GB" if n else ""
+
+
+def _price(p):
+    if not p or p.get("in") is None:
+        return ""
+    return f"${p['in']:.2f}/${p['out']:.2f}"
+
+
+def model_menu(name, current):
+    """A <select> to switch this worker's model (Boss wrote this). Plain text when the board is not live or the
+    worker is neither on Ollama nor OpenRouter. Options: installed Ollama models (local) or settings.CLOUD_MODELS
+    with prices, plus "Other…" (cloud)."""
+    import modelswitch
+    kind = modelswitch.kind(name)
+    if not getattr(util, "CONTEXT", {}).get("live") or not kind:
+        return esc(current)
+    opts = []
+    if kind == "local":
+        models = modelswitch.ollama_models()
+        if not models:
+            return esc(current) + ' <span class="muted small-text">(Ollama not answering)</span>'
+        cur = modelswitch._norm(current)
+        names = [m["name"] for m in models]
+        if cur not in [modelswitch._norm(n) for n in names]:
+            opts.append((current, f"{current} (not installed)", True, False))
+        for m in models:
+            if not m["tools"]:
+                continue
+            wild = any(w in m["name"].lower() for w in UNCENSORED)
+            label = " · ".join(x for x in (m["name"], _gb(m["size"]), "no refusals" if wild else "") if x)
+            opts.append((m["name"], label, modelswitch._norm(m["name"]) == cur, wild))
+    else:
+        prices = modelswitch.cached_prices()
+        for mid in modelswitch.cloud_choices(current):
+            label = " · ".join(x for x in (mid, _price(prices.get(mid))) if x)
+            opts.append((mid, label, mid == current, False))
+        opts.append(("__other__", "Other OpenRouter model…", False, False))
+    html = "".join(f'<option value="{esc(v)}"{" selected" if sel else ""}{" data-wild=1" if wild else ""}>{esc(t)}</option>'
+                   for v, t, sel, wild in opts)
+    return (f'<select class="model-select" data-worker="{esc(name)}" data-current="{esc(current)}" '
+            f'aria-label="Model for {esc(name)}" title="Prices: $ per million tokens in / out">{html}</select>')
 
 
 def _run_stats():
@@ -84,6 +133,9 @@ def render():
             success = f'{s["done"]}/{s["runs"]} ({100 * s["done"] // s["runs"]}%)' if s["runs"] else "—"
             avg = fmt_duration(sum(s["durations"]) / len(s["durations"])) if s["durations"] else "—"
             last = fmt_time(s["last"])
-        rows.append([f"<b>{esc(name)}</b>", esc(role), esc(model), esc(where), now,
+        menu = model_menu(name, model)
+        if name == "boss" and "<select" in menu:
+            menu += '<span class="model-note">Default for Hermes itself; Boss chat has its own picker</span>'
+        rows.append([f"<b>{esc(name)}</b>", esc(role), menu, esc(where), now,
                      esc(runs), esc(success), esc(avg), esc(last)])
     return table(["Worker", "Role", "Model", "Where", "Now", "Runs", "Success", "Avg time", "Last active"], rows)
