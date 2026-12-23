@@ -11,12 +11,23 @@
     token = doc.querySelector('meta[name="csrf"]')?.content || token;
   }
 
+  const send = (url, data, signal) => fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
+    body: JSON.stringify(data),
+    signal,
+  });
+
+  // Like post, but returns the raw response so the caller can read it as it arrives.
+  async function stream(url, data, signal) {
+    const r = await send(url, data, signal);
+    if (r.status !== 403) return r;
+    await freshToken();              // most likely the board restarted since this page loaded
+    return send(url, data, signal);
+  }
+
   async function post(url, data, retried) {
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
-      body: JSON.stringify(data),
-    });
+    const r = await send(url, data);
     let body;
     try { body = await r.json(); } catch { body = { ok: false, error: "HTTP " + r.status }; }
     if (r.status === 403 && /CSRF/.test(body.error || "") && !retried) {   // the board restarted since this page loaded
@@ -58,7 +69,7 @@
     } catch (e) { /* ignore; next tick retries */ }
   }
 
-  window.board = { post, toast, refresh };
+  window.board = { post, stream, toast, refresh };
   setInterval(refresh, EVERY_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 })();

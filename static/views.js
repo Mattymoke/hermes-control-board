@@ -30,6 +30,7 @@
     const first = document.querySelector(`main [data-view="${view}"]`);
     if (target && target !== first && !target.hidden) target.scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
+    if (view === "talk") document.querySelector("#chat-form textarea")?.focus({ preventScroll: true });
     if (view === "chat") document.querySelector("#boss-form textarea")?.focus({ preventScroll: true });
   }
 

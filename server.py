@@ -25,7 +25,7 @@ STATIC = os.path.join(HERE, "static")
 CSRF_TOKEN = secrets.token_urlsafe(32)
 MAX_BODY = 64 * 1024
 # Page scripts, in load order (app.js first: the others use window.board). Missing files are skipped.
-SCRIPTS = ["app.js", "actions.js", "cardlinks.js", "ask.js", "filter.js", "templates.js", "boss.js", "views.js", "models.js"]
+SCRIPTS = ["app.js", "actions.js", "cardlinks.js", "ask.js", "filter.js", "templates.js", "boss.js", "chat.js", "views.js", "models.js"]
 TYPES = {".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".svg": "image/svg+xml", ".png": "image/png"}
 
@@ -155,7 +155,32 @@ class Handler(BaseHTTPRequestHandler):
             return self._module_call("ask", "run", data)
         if path == "/api/boss":
             return self._module_call("boss", "run", data)
+        if path == "/api/chat":
+            return self._chat(data)
         return self._json(404, {"ok": False, "error": "unknown endpoint"})
+
+    def _chat(self, data):
+        """Plain chat: stream the reply as JSON lines. HTTP/1.0, so closing the connection marks the end."""
+        import chat
+        try:
+            events = chat.start(data)
+        except Exception as exc:
+            return self._json(500, {"ok": False, "error": repr(exc)})
+        if isinstance(events, dict):
+            return self._json(400, events)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        try:
+            for event in events:
+                self.wfile.write(json.dumps(event).encode() + b"\n")
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass                    # Stop was pressed or the page was closed
+        finally:
+            events.close()          # closes the Ollama connection too, so the model stops writing
 
     def _module_call(self, module, func, data):
         try:

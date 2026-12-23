@@ -9,6 +9,7 @@ import html
 # (view id, sidebar label, icon, section anchors in the order they show). The first anchor is the view's own link.
 VIEWS = [
     ("chat", "Boss", "chat", ["boss"]),
+    ("talk", "Chat", "talk", ["chat"]),
     ("overview", "Overview", "grid", ["alerts", "now", "live"]),
     ("command", "Command", "terminal", ["command", "ask"]),
     ("cards", "Cards", "cards", ["all-cards", "past-cards"]),
@@ -19,7 +20,7 @@ VIEWS = [
     ("activity", "Activity", "list", ["activity", "logs"]),
     ("output", "Output", "folder", ["files"]),
 ]
-GROUPS = [("", ["chat", "overview", "command", "cards"]), ("Team", ["team", "models", "system"]),
+GROUPS = [("", ["chat", "talk", "overview", "command", "cards"]), ("Team", ["team", "models", "system"]),
           ("Records", ["spend", "activity", "output"])]
 
 VIEW_OF = {anchor: vid for vid, _, _, anchors in VIEWS for anchor in anchors}
@@ -27,6 +28,8 @@ VIEW_OF = {anchor: vid for vid, _, _, anchors in VIEWS for anchor in anchors}
 # Small line icons (24x24, stroke = currentColor), drawn for this board.
 _PATHS = {
     "chat": '<path d="M4 5h16v11H9l-5 4z"/>',
+    "talk": '<path d="M3 4h13v9H8l-5 4z"/><path d="M19 9h2v11l-4-3h-6"/>',
+    "stop": '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>',
     "grid": '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/>'
             '<rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     "terminal": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',

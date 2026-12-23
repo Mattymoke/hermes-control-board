@@ -18,7 +18,7 @@ def check(name, cond):
 
 
 def main():
-    ask._installed = lambda: ["qwen3.5-9b-64k:latest", "qwen3.5:9b"]
+    ask._installed = lambda: [ask.DEFAULT_MODEL, "qwen3.5:9b"]     # whatever local is set to on this machine
 
     def fake_post(path, payload, timeout=300):
         SENT.append((path, payload))
